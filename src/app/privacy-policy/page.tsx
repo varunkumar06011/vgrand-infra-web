@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 export const metadata = {
   title: 'Privacy Policy | V Grand Infra',
   description: 'Privacy policy describing how V Grand Infra collects, uses, and protects your personal information.',
+  alternates: { canonical: '/privacy-policy' },
 }
 
 const sectionTitle = {

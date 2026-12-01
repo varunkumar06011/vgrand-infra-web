@@ -1,7 +1,8 @@
 export const metadata = {
-  title: 'About Us | V Grand Infra | Trusted Builder in Ongole',
+  title: 'About V Grand Infra | Builder of Gated Community Flats in Ongole',
   description: 'V Grand Infra — trusted real estate developer in Ongole since 2025. Founded by Vinod Kumar Talasila. Building quality homes for every family in Andhra Pradesh.',
-  keywords: 'best builder ongole, trusted real estate ongole, v grand infra about, vinod kumar talasila, construction company ongole andhra pradesh'
+  keywords: 'best builder ongole, trusted real estate ongole, v grand infra about, vinod kumar talasila, construction company ongole andhra pradesh',
+  alternates: { canonical: '/about' },
 }
 
 export default function AboutPage() {

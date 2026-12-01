@@ -1,7 +1,6 @@
 import { getAdminClient } from '@/lib/supabaseAdmin'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import Script from 'next/script';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import ConstructionUpdateSlideshow from '@/components/ConstructionUpdateSlideshow';
 import BrochureDownload from '@/components/BrochureDownload';
@@ -16,10 +15,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data: project } = await supabase.from('projects').select('*').eq('slug', slug).single()
   
   if (!project) return {}
+  const amenities: string[] = Array.isArray(project.amenities) ? project.amenities.slice(0, 4) : []
+  const rera = project.rera && /^P\d/i.test(project.rera) ? ` RERA ${project.rera}.` : ''
+  const handover = project.handover && !/soon|announced/i.test(project.handover) ? ` Handover ${project.handover}.` : ''
+  const image = project.images?.[0]
   return {
     title: `${project.name} | ${project.type} in ${project.location} | V Grand Infra`,
-    description: `Explore ${project.name}, a premium ${project.type} project in ${project.location} by V Grand Infra. Top quality construction, gated community amenities, and high land value.`,
-    keywords: `${project.name.toLowerCase()}, flats in ongole, apartments in ${project.location.toLowerCase()}, luxury flats in ongole, best real estate in prakasam, ready to move apartments`
+    description: `${project.name} by V Grand Infra: ${project.type} in ${project.location}, Andhra Pradesh, next to NH-16.${amenities.length ? ` ${amenities.join(', ')}.` : ''}${rera}${handover} Book a site visit.`.slice(0, 300),
+    keywords: `${project.name.toLowerCase()}, ${project.name.toLowerCase()} ongole, flats in ongole, apartments in ${project.location.toLowerCase()}, gated community ongole, 3bhk flats in ongole`,
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: {
+      title: `${project.name} | ${project.type} in ${project.location}`,
+      url: `/projects/${slug}`,
+      type: 'website',
+      siteName: 'V Grand Infra',
+      locale: 'en_IN',
+      ...(image ? { images: [{ url: image, alt: `${project.name}, ${project.location}` }] } : {}),
+    },
   }
 }
 
@@ -92,17 +104,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       addressRegion: 'Andhra Pradesh',
       addressCountry: 'IN'
     },
-    price: uiProject.startingPrice?.replace(/[^0-9]/g, '') || undefined,
-    priceCurrency: 'INR',
+    // No price here: stripping digits from "₹76 Lakhs (...)" gave 76, i.e. Google read ₹76.
     numberOfRooms: uiProject.type?.includes('2') ? '2' : uiProject.type?.includes('3') ? '3' : undefined,
     accommodationCategory: uiProject.type,
-    offer: uiProject.startingPrice ? {
-      '@type': 'Offer',
-      price: uiProject.startingPrice.replace(/[^0-9]/g, '') || '0',
-      priceCurrency: 'INR',
-      availability: 'https://schema.org/InStock',
-      validFrom: new Date().toISOString().split('T')[0]
-    } : undefined,
+    amenityFeature: (uiProject.amenities as string[]).slice(0, 20).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })),
     status: uiProject.status === 'ongoing' ? 'https://schema.org/ActiveActionStatus' : 'https://schema.org/PotentialActionStatus'
   };
 
@@ -144,10 +149,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <main style={{ background: '#fff5f5', minHeight: '100vh', marginTop: '84px' }}>
       <FbViewContent id={slug} name={project.name} category={project.type} />
-      <Script
-        id="schema-realestate"
+      {/* Plain <script> so the JSON-LD is in the server HTML that every crawler reads. */}
+      <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateSchema).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+              { '@type': 'ListItem', position: 2, name: 'Projects', item: `${siteUrl}/projects` },
+              { '@type': 'ListItem', position: 3, name: uiProject.name, item: projectUrl },
+            ],
+          }).replace(/</g, '\\u003c'),
+        }}
       />
       {flatTour ? (
         <ScrollFlatHero tour={flatTour} projectName={uiProject.name} fallback={staticHero} />

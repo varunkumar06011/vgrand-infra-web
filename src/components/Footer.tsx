@@ -15,6 +15,9 @@ const Footer = () => {
             <p className="text-white/30 text-xs uppercase tracking-widest">
               © 2025 V Grand Infra. All rights reserved.
             </p>
+            <p className="text-white/40 text-[11px] mt-2">
+              Koppolu, Ongole, Andhra Pradesh 523001 · <a href="tel:+919030143333" className="hover:text-white">+91 90301 43333</a> · <a href="https://wa.me/919030143333" className="hover:text-white">WhatsApp</a> · Elite Homes AP RERA P08440065656
+            </p>
             <div className="flex space-x-4 mt-3">
               <Link href="/terms-and-conditions" className="text-white/40 text-[11px] hover:text-white transition-colors">Terms &amp; Conditions</Link>
               <Link href="/privacy-policy" className="text-white/40 text-[11px] hover:text-white transition-colors">Privacy Policy</Link>
@@ -52,6 +55,8 @@ const Footer = () => {
                 <Link href="/projects/v-grand-gateway" className="hover:text-white transition-colors">V Grand Gateway — Premium Flats</Link>
                 <Link href="/projects/tripura" className="hover:text-white transition-colors">Tripura — Affordable 2BHK</Link>
                 <Link href="/projects" className="hover:text-white transition-colors">Gated Community in Ongole</Link>
+                <Link href="/3bhk-flats-in-ongole" className="hover:text-white transition-colors">3BHK Flats in Ongole</Link>
+                <Link href="/nri-home-buyers" className="hover:text-white transition-colors">NRI Home Buyers</Link>
               </div>
             </div>
 

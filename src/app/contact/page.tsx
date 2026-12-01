@@ -2,9 +2,10 @@ import Link from 'next/link'
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 
 export const metadata = {
-  title: 'Contact V Grand Infra | Book Site Visit | Ongole',
+  title: 'Contact V Grand Infra | Book a Site Visit for Flats in Ongole',
   description: 'Contact V Grand Infra to book a free site visit for Elite Homes, Tripura, or V Grand Gateway in Koppolu, Ongole. Call +91 90301 43333 or WhatsApp us.',
-  keywords: 'contact v grand infra, book site visit ongole, flat enquiry ongole, apartment booking ongole, v grand infra phone number'
+  keywords: 'contact v grand infra, book site visit ongole, flat enquiry ongole, apartment booking ongole, v grand infra phone number',
+  alternates: { canonical: '/contact' },
 }
 
 export default function ContactPage() {

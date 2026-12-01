@@ -9,7 +9,9 @@ export const metadata: Metadata = {
     title: 'Gallery | V Grand Infra Construction Updates',
     description: 'Latest construction photos and site videos from V Grand Infra projects in Ongole and Koppolu.',
     type: 'website',
+    url: '/gallery',
   },
+  alternates: { canonical: '/gallery' },
 };
 
 export default function GalleryPage() {

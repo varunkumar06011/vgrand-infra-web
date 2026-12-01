@@ -8,6 +8,10 @@ import Image from 'next/image';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+  alternates: { canonical: '/' },
+};
+
 export default async function Home() {
   const supabase = getAdminClient();
   const { data: dbProjects } = await supabase

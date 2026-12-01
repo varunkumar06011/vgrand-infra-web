@@ -1,6 +1,7 @@
 export const metadata = {
   title: 'Terms & Conditions | V Grand Infra',
   description: 'Terms and conditions for using the V Grand Infra website and services.',
+  alternates: { canonical: '/terms-and-conditions' },
 }
 
 type BulletItem = string | { text: string; subItems: string[] };

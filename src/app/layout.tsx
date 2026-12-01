@@ -32,85 +32,34 @@ const notoTelugu = Noto_Sans_Telugu({
   preload: false,
 })
 
-export const metadata = {
-  title: 'V Grand Infra | Apartments & Flats in Ongole, Andhra Pradesh',
-  description: 'Premium 2 & 3 BHK gated community flats in Ongole & Koppolu, AP. RERA registered, adjacent to NH-16. Homes from ₹29 Lakhs by V Grand Infra.',
+export const metadata: Metadata = {
+  // Relative URLs in every page's metadata resolve against this.
+  metadataBase: new URL('https://vgrandgroup.com'),
+  title: 'V Grand Infra | 3BHK Flats & Gated Community Apartments in Ongole',
+  description: 'Gated community 2 & 3 BHK apartments in Koppolu, Ongole, Andhra Pradesh, next to NH-16. RERA registered Elite Homes with clubhouse, pool and gym. Book a site visit.',
   keywords: [
-    'best construction company in ongole',
-    'best builders in ongole',
-    'top real estate developers in ongole',
-    'infrastructure company in prakasam district',
-    'trusted builders in ongole',
-    'vgrand infra ongole projects',
-    'premium flats in ongole',
-    'flats in ongole for sale',
-    'apartments in ongole under 30 lakhs',
-    'gated community in ongole',
-    'ongole real estate projects',
-    'new housing projects in ongole 2026',
-    'plots near ongole highway',
-    'villas in prakasam district',
-    'flats near ongole',
-    'real estate in prakasam district andhra pradesh',
-    'best gated community flats under 30 lakhs in ongole',
-    'affordable apartments in ongole for middle class',
-    'ready to move flats in ongole with amenities',
-    '2bhk flats in ongole near highway',
-    'budget housing projects in ongole',
-    'low cost flats in ongole with emi options',
-    'high quality construction in ongole',
-    'trusted infrastructure company in ongole',
-    'rera approved projects in ongole',
-    'modern gated community with security in ongole',
-    'eco friendly housing projects in ongole',
-    'premium lifestyle apartments ongole',
-    'best areas to buy flats in ongole',
-    'ongole property price trends 2026',
-    'is it safe to invest in ongole real estate',
-    'how to choose a builder in ongole',
-    'real estate investment in prakasam district',
-    'luxury flats in ongole',
-    'upcoming projects in ongole',
-    'residential projects in ongole',
-    'best apartments in ongole',
-    'affordable housing in ongole',
-    'top builders in prakasam district',
-    'ongole flats price',
-    'flats for sale near ongole highway',
-    '1bhk flats in ongole',
-    '2bhk flats in ongole',
     '3bhk flats in ongole',
-    'gated community apartments in ongole',
-    'ready to move apartments in ongole',
-    'ongoing projects in ongole',
-    'newly launched flats in ongole',
-    'real estate developers in andhra pradesh',
-    'best housing projects in ongole',
-    'ongole property investment opportunities',
-    'cheap flats in ongole',
-    'premium villas near ongole',
-    'plots for sale in ongole',
-    'real estate companies in ongole',
-    'top construction companies in ongole',
-    'best real estate company in ongole',
-    'ongole real estate market',
-    'affordable gated communities in ongole',
-    'investment properties in ongole',
-    'ongole residential flats for sale',
-    'best infrastructure projects in ongole',
-    'ongole builders and developers'
+    'gated community in ongole',
+    'flats in ongole for sale',
+    'apartments in koppolu ongole',
+    'rera approved projects in ongole',
+    'real estate developers in ongole',
+    'builders in ongole',
+    'flats near nh-16 ongole',
+    'elite homes ongole',
+    'v grand infra',
   ].join(', '),
   openGraph: {
-    title: 'V Grand Infra | Best Apartments in Ongole from ₹29 Lakhs',
-    description: 'Premium 3BHK gated community flats in Ongole & Koppolu. RERA registered P08440065656. Adjacent to NH-16 highway. Starting ₹29 Lakhs.',
-    url: 'https://vgrandgroup.com',
+    title: 'V Grand Infra | Gated Community Apartments in Ongole',
+    description: 'RERA registered gated community 3BHK apartments in Koppolu, Ongole, next to NH-16. Clubhouse, swimming pool, gym and 24x7 security.',
+    url: '/',
     siteName: 'V Grand Infra',
     locale: 'en_IN',
     type: 'website',
+    images: [{ url: '/icon.io/android-chrome-512x512.png', width: 512, height: 512, alt: 'V Grand Infra' }],
   },
-  alternates: {
-    canonical: 'https://vgrandgroup.com'
-  },
+  // No site-wide canonical here: metadata merges shallowly, so a root canonical
+  // would make every page that doesn't set its own point Google at the homepage.
 }
 
 import { headers } from 'next/headers';
@@ -188,8 +137,13 @@ export default async function RootLayout({
       latitude: 15.5135,
       longitude: 80.0537
     },
-    priceRange: '₹29 Lakhs - ₹80 Lakhs',
-    areaServed: 'Ongole, Koppolu, Prakasam District, Andhra Pradesh'
+    areaServed: ['Ongole', 'Koppolu', 'Prakasam District', 'Andhra Pradesh'],
+    sameAs: [
+      'https://www.facebook.com/vgrandinfra',
+      'https://www.instagram.com/vgrandinfra',
+      'https://www.linkedin.com/company/v-grand-infra'
+    ],
+    openingHours: 'Mo-Su 09:00-19:00'
   };
 
   return (
