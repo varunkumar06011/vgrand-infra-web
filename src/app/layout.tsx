@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat, Inter, Noto_Sans_Telugu } from 'next/font/google'
+import { Fraunces, Inter, Noto_Sans_Telugu } from 'next/font/google'
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RouteHandler from '@/components/RouteHandler';
@@ -7,10 +7,11 @@ import SmoothScroll from '@/components/SmoothScroll';
 import "./globals.css";
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import InfraOnly from '@/components/group/InfraOnly';
 
-const montserrat = Montserrat({
+const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-heading',
   display: 'swap'
 })
@@ -115,6 +116,7 @@ export const metadata = {
 
 import { headers } from 'next/headers';
 import VisitTracker from '@/components/VisitTracker';
+import ClickTracker from '@/components/ClickTracker';
 import ConsentPopup from '@/components/ConsentPopup';
 import FbClickTracker from '@/components/FbClickTracker';
 import Script from 'next/script';
@@ -135,14 +137,19 @@ export default async function RootLayout({
     <>
       <VisitTracker />
       {!isAdmin && <FbClickTracker />}
+      {!isAdmin && <ClickTracker />}
       {!isAdmin && <ConsentPopup />}
       <RouteHandler />
-      {!isAdmin && <Navbar />}
+      {!isAdmin && <InfraOnly><Navbar /></InfraOnly>}
       <SmoothScroll>
         <main>{children}</main>
       </SmoothScroll>
-      {!isAdmin && <Footer />}
-      {!isAdmin && <WhatsAppButton variant="floating" phoneNumber="919030143333" />}
+      {!isAdmin && (
+        <InfraOnly>
+          <Footer />
+          <WhatsAppButton variant="floating" phoneNumber="919030143333" />
+        </InfraOnly>
+      )}
     </>
   );
 
@@ -154,6 +161,7 @@ export default async function RootLayout({
     alternateName: 'VGrand Infra',
     url: siteUrl,
     logo: `${siteUrl}/icon.io/android-chrome-512x512.png`,
+    email: 'vgrandinfra@gmail.com',
     sameAs: [
       'https://www.facebook.com/vgrandinfra',
       'https://www.instagram.com/vgrandinfra',
@@ -193,8 +201,8 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${notoTelugu.variable}`} suppressHydrationWarning>
-      <body className={`${inter.className} ${montserrat.className}`} suppressHydrationWarning>
+    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${notoTelugu.variable}`} suppressHydrationWarning>
+      <body className={inter.className} suppressHydrationWarning>
         {!isAdmin && (
           <>
             <script

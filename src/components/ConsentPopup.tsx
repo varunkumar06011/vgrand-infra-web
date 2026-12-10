@@ -5,276 +5,139 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
 const STORAGE_KEY = 'vgrand_consent_accepted';
+const CONTACT_TEXT =
+  '(Optional) I agree to be contacted by V Grand Infra by call, SMS, WhatsApp and email about properties and services.';
+
+/** 10-digit Indian mobile from what was typed (+91, 0 and spaces allowed); null if not valid */
+function indianMobile(raw: string): string | null {
+  let d = raw.replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
 const EXEMPT_PATHS = ['/terms-and-conditions', '/privacy-policy'];
 
-const checklist = [
-  {
-    id: 'terms',
-    label: 'I have read and agree to the',
-    linkText: 'Terms & Conditions',
-    href: '/terms-and-conditions',
-  },
-  {
-    id: 'privacy',
-    label: 'I have read and agree to the',
-    linkText: 'Privacy Policy',
-    href: '/privacy-policy',
-  },
-  {
-    id: 'contact',
-    label: 'I consent to be contacted by Vgrand Infra via call, SMS, WhatsApp, and email regarding properties and services.',
-  },
-];
-
+/**
+ * Compact bottom consent banner. It does not block the page: visitors can scroll and look around
+ * while it is showing. Pressing "Accept" records agreement to the Terms and Privacy Policy;
+ * permission to be contacted is a separate, unticked-by-default checkbox.
+ */
 export default function ConsentPopup() {
   const pathname = usePathname();
   const [show, setShow] = useState(false);
-  const [checked, setChecked] = useState<Record<string, boolean>>({
-    terms: false,
-    privacy: false,
-    contact: false,
-  });
+  const [contactOk, setContactOk] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   useEffect(() => {
-    const accepted = localStorage.getItem(STORAGE_KEY);
-    const isExempt = EXEMPT_PATHS.includes(pathname);
-    if (!accepted && !isExempt) {
-      setShow(true);
-      document.body.style.overflow = 'hidden';
-    } else {
-      setShow(false);
-      document.body.style.overflow = '';
+    let accepted: string | null = null;
+    try {
+      accepted = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      accepted = null;
     }
+    setShow(!accepted && !EXEMPT_PATHS.includes(pathname));
   }, [pathname]);
 
-  const requiredChecked = checked.terms && checked.privacy;
-  const allChecked = requiredChecked && checked.contact;
-
-  const handleContinue = async () => {
-    if (!requiredChecked) return;
-    localStorage.setItem(STORAGE_KEY, 'true');
-    document.body.style.overflow = '';
+  const accept = async () => {
+    // The phone number is optional. Only check it when someone has typed one.
+    const typed = contactOk && phone.trim() !== '';
+    const mobile = typed ? indianMobile(phone) : null;
+    if (typed && !mobile) {
+      setPhoneError('Please enter a 10-digit mobile number, or leave it empty.');
+      return;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, 'true');
+    } catch {
+      /* private mode: the banner may show again next time */
+    }
     setShow(false);
-
     try {
       await fetch('/api/consent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          accepted_terms: checked.terms,
-          accepted_privacy: checked.privacy,
-          accepted_contact: checked.contact,
+          accepted_terms: true,
+          accepted_privacy: true,
+          accepted_contact: contactOk,
+          // sent only when the visitor ticked "contact me" and typed a number themselves
+          phone: contactOk && mobile ? mobile : undefined,
+          consent_text: contactOk ? CONTACT_TEXT : undefined,
         }),
       });
     } catch {
-      // Silently fail — user still proceeds; consent is best-effort logged
+      // Best-effort logging — the visitor still proceeds.
     }
-  };
-
-  const toggleCheck = (id: string) => {
-    setChecked((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const toggleAll = () => {
-    const next = !allChecked;
-    setChecked({ terms: next, privacy: next, contact: next });
   };
 
   if (!show) return null;
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 99999,
-        background: 'rgba(0,0,0,0.7)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '12px',
-      }}
+      role="dialog"
+      aria-label="Terms and privacy"
+      className="consent-popup-card fixed inset-x-3 bottom-3 z-[99999] mx-auto max-w-[760px] rounded-lg border border-forest/10 bg-white/95 p-4 shadow-lift backdrop-blur-md md:bottom-5 md:p-5"
     >
-      <div
-        className="consent-popup-card"
-        style={{
-          background: '#fff',
-          borderRadius: 12,
-          maxWidth: 380,
-          width: '100%',
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            background: '#1a1a1a',
-            padding: '16px 18px',
-            borderRadius: '12px 12px 0 0',
-          }}
-        >
-          <p
-            style={{
-              color: '#C0392B',
-              fontSize: 10,
-              letterSpacing: 3,
-              textTransform: 'uppercase',
-              fontWeight: 700,
-              margin: '0 0 8px',
-            }}
-          >
-            Welcome to Vgrand Infra
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
+        <div className="min-w-0 flex-1">
+          <p className="!text-[13px] !leading-relaxed !text-forest/80">
+            By continuing you agree to our{' '}
+            <Link href="/terms-and-conditions" className="font-semibold text-meadow-600 underline underline-offset-2">
+              Terms &amp; Conditions
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy-policy" className="font-semibold text-meadow-600 underline underline-offset-2">
+              Privacy Policy
+            </Link>
+            .
           </p>
-          <h2
-            style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(14px, 4vw, 24px)',
-              color: '#fff',
-              fontWeight: 700,
-              margin: 0,
-              lineHeight: 1.3,
-            }}
-          >
-            Please review and accept to continue
-          </h2>
-        </div>
-
-        {/* Body */}
-        <div style={{ padding: '16px 18px' }}>
-          <p
-            style={{
-              color: '#555',
-              fontSize: 11,
-              lineHeight: 1.6,
-              margin: '0 0 14px',
-            }}
-          >
-            Before you explore our website, please confirm the following:
-          </p>
-
-          {/* Checklist */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                cursor: 'pointer',
-                paddingBottom: 10,
-                borderBottom: '1px solid #eee',
+          <label className="mt-2 flex cursor-pointer items-start gap-2 text-[12px] leading-snug text-forest/70">
+            <input
+              type="checkbox"
+              checked={contactOk}
+              onChange={(e) => {
+                setContactOk(e.target.checked);
+                if (!e.target.checked) { setPhone(''); setPhoneError(''); }
               }}
-            >
-              <input
-                type="checkbox"
-                checked={allChecked}
-                onChange={toggleAll}
-                style={{
-                  marginTop: 1,
-                  width: 14,
-                  height: 14,
-                  accentColor: '#C0392B',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              />
-              <span
-                style={{
-                  color: '#1a1a1a',
-                  fontSize: 11,
-                  lineHeight: 1.5,
-                  fontWeight: 700,
-                }}
-              >
-                Accept all
-              </span>
-            </label>
-            {checklist.map((item) => (
-              <label
-                key={item.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 8,
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked[item.id]}
-                  onChange={() => toggleCheck(item.id)}
-                  style={{
-                    marginTop: 1,
-                    width: 14,
-                    height: 14,
-                    accentColor: '#C0392B',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}
-                />
-                <span
-                  style={{
-                    color: '#333',
-                    fontSize: 11,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {item.label}{' '}
-                  {item.linkText && item.href && (
-                    <Link
-                      href={item.href}
-                      style={{
-                        color: '#C0392B',
-                        textDecoration: 'underline',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {item.linkText}
-                    </Link>
-                  )}
-                </span>
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-meadow-600"
+            />
+            <span>{CONTACT_TEXT}</span>
+          </label>
+          {contactOk && (
+            <div className="mt-2 pl-6">
+              <label htmlFor="consent-phone" className="block text-[12px] font-semibold text-forest/80">
+                Your mobile number <span className="font-normal text-forest/60">(optional, for updates and offers)</span>
               </label>
-            ))}
-          </div>
-
-          {/* Continue Button */}
-          <button
-            onClick={handleContinue}
-            disabled={!requiredChecked}
-            style={{
-              width: '100%',
-              marginTop: 16,
-              padding: '10px 20px',
-              borderRadius: 8,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              border: 'none',
-              cursor: requiredChecked ? 'pointer' : 'not-allowed',
-              background: requiredChecked ? '#C0392B' : '#e0d0d0',
-              color: requiredChecked ? '#fff' : '#999',
-              transition: 'background 0.2s, color 0.2s',
-            }}
-          >
-            Continue to Website
-          </button>
-
-          {!requiredChecked && (
-            <p
-              style={{
-                textAlign: 'center',
-                color: '#999',
-                fontSize: 10,
-                marginTop: 8,
-                marginBottom: 0,
-              }}
-            >
-              Please accept the Terms &amp; Conditions and Privacy Policy to continue.
-            </p>
+              <div className="mt-1 flex max-w-[280px] items-center overflow-hidden rounded-md border border-forest/25 bg-white focus-within:border-meadow-600">
+                <span className="px-2.5 text-[13px] text-forest/60">+91</span>
+                <input
+                  id="consent-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={20}
+                  value={phone}
+                  onChange={(e) => { setPhone(e.target.value); setPhoneError(''); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') accept(); }}
+                  placeholder="98765 43210"
+                  aria-invalid={!!phoneError}
+                  aria-describedby={phoneError ? 'consent-phone-error' : undefined}
+                  className="w-full border-0 bg-transparent py-2 pr-2.5 text-[14px] text-forest outline-none"
+                />
+              </div>
+              {phoneError && (
+                <p id="consent-phone-error" role="alert" className="mt-1 !text-[12px] !text-red-700">{phoneError}</p>
+              )}
+            </div>
           )}
         </div>
+        <button
+          onClick={accept}
+          className="btn btn-primary w-full shrink-0 !px-7 !py-3 text-[14px] md:w-auto"
+        >
+          Accept
+        </button>
       </div>
     </div>
   );
