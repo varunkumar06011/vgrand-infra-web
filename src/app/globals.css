@@ -264,3 +264,58 @@ img {
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
+/*
+ * V Grand Groups, restaurant and healthcare pages only (see components/group/GroupTheme.tsx).
+ * Every rule is scoped to .vg-pages; :where() keeps specificity low so utilities still win.
+ */
+.vg-pages {
+  --font-heading: var(--font-group-heading);
+  color: #1d2a20;
+  background: #fbf7ee;
+}
+:where(.vg-pages) h1,
+:where(.vg-pages) h2,
+:where(.vg-pages) h3 {
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+:where(.vg-pages) h1 { font-size: clamp(36px, 6vw, 72px); }
+:where(.vg-pages) h2 { font-size: clamp(28px, 4vw, 48px); }
+:where(.vg-pages) h3 { font-size: clamp(20px, 2.4vw, 28px); }
+:where(.vg-pages) p { color: #3d4a40; text-wrap: pretty; }
+:where(.vg-pages) nav {
+  font-family: var(--font-body), 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+:where(.vg-pages) svg.lucide { stroke-width: 1.75; }
+
+@layer components {
+  :where(.vg-pages) .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #2f5d1e;
+  }
+  :where(.vg-pages) .section { @apply px-5 py-20 md:px-8 md:py-28; }
+  :where(.vg-pages) .container-x { @apply mx-auto w-full max-w-[1200px]; }
+  :where(.vg-pages) .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors duration-200 active:scale-[0.98];
+  }
+  :where(.vg-pages) .btn-primary { @apply bg-meadow-600 text-white hover:bg-meadow-700; }
+  :where(.vg-pages) .btn-ghost { @apply border border-forest/25 text-forest hover:bg-forest hover:text-white; }
+  :where(.vg-pages) .card { @apply rounded-xl bg-white border border-forest/15; }
+  :where(.vg-pages) .dither-bg {
+    background-image: radial-gradient(circle, rgba(47, 111, 220, 0.22) 1px, transparent 1.6px);
+    background-size: 14px 14px;
+  }
+}
