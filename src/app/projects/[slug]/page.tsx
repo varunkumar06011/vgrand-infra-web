@@ -6,6 +6,7 @@ import { MapPin, Phone, Calculator, CalendarCheck, Check } from 'lucide-react';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import ConstructionUpdateSlideshow from '@/components/ConstructionUpdateSlideshow';
 import BrochureDownload from '@/components/BrochureDownload';
+import FbViewContent from '@/components/FbViewContent';
 import ProjectTour from '@/components/tour/ProjectTour';
 import ScrollFlatHero from '@/components/home/ScrollFlatHero';
 import Reveal from '@/components/ui/Reveal';
@@ -123,6 +124,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="bg-petal">
+      <FbViewContent id={slug} name={project.name} category={project.type} />
       <Script id="schema-realestate" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateSchema) }} />
 
       {flatTour ? (

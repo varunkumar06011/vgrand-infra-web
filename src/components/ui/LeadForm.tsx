@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { navProjects } from '@/data/nav';
+import { trackFb } from '@/lib/fbq';
 
 interface LeadFormProps {
   /** Stored in leads.source so you can tell where a lead came from. */
@@ -53,6 +54,7 @@ export default function LeadForm({ source, withVisitSlot, submitLabel = 'Send en
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Something went wrong.');
+      trackFb('Lead', { content_name: project || undefined, content_category: source });
       setState('done');
     } catch (err: any) {
       setError(err.message || 'Could not send. Please try again or call us.');
