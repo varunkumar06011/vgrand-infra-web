@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { Check, HardHat, MapPin, Phone } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Check, HardHat, MapPin, Phone } from 'lucide-react';
 import PageHero from '@/components/ui/PageHero';
 import Reveal from '@/components/ui/Reveal';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
@@ -24,6 +25,7 @@ export default function HospitalPage() {
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={telHref(h.phone)} className="btn btn-primary"><Phone size={16} /> Call {h.phone}</a>
+          <Link href={h.projectHref} className="btn btn-ghost">See the project <ArrowRight size={16} /></Link>
         </div>
       </PageHero>
 

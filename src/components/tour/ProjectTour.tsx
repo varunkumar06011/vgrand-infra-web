@@ -1,11 +1,10 @@
-import { getTour } from '@/data/tours';
+import { GATEWAY_SLUG, getTour } from '@/data/tours';
 import FlatWalkthrough from '@/components/walkthrough/FlatWalkthrough';
 import GatewayWalkthrough from '@/components/walkthrough/GatewayWalkthrough';
-import { GATEWAY_SLUG } from '@/data/gatewayFlats';
 
 /**
- * Server Component — shows the 3D flat walkthrough for projects that have a
- * tour config (or, for V Grand Gateway, the plan-built walkthrough). Renders nothing for other slugs.
+ * Server Component — shows the 3D flat walkthrough for projects that have one: Elite Homes
+ * (tour config) and V Grand Gateway (its two 2 BHK plans). Renders nothing for other slugs.
  */
 export default function ProjectTour({ slug }: { slug: string }) {
   if (slug === GATEWAY_SLUG) {
