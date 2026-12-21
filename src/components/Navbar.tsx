@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import EnquireModal from './EnquireModal';
 
 const InstagramIcon = ({ size = 24 }: { size?: number }) => (
@@ -23,9 +23,65 @@ const navLinks = [
   { name: 'Contact', href: '/contact' },
 ];
 
+type GalleryLink = { slug: string; name: string };
+
+/** Loads the projects that have a Construction Updates gallery, once, the first time the menu is opened. */
+const useGalleryProjects = () => {
+  const [projects, setProjects] = useState<GalleryLink[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const load = () => {
+    if (loaded) return;
+    setLoaded(true);
+    fetch('/api/construction-gallery?projects=1')
+      .then((r) => (r.ok ? r.json() : { projects: [] }))
+      .then((d) => setProjects(Array.isArray(d.projects) ? d.projects : []))
+      .catch(() => setProjects([]));
+  };
+  return { projects, load };
+};
+
+const ConstructionMenu = ({ projects, load }: { projects: GalleryLink[]; load: () => void }) => {
+  const [open, setOpen] = useState(false);
+  const show = () => { load(); setOpen(true); };
+  return (
+    <div
+      className="relative"
+      onMouseEnter={show}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}
+    >
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => (open ? setOpen(false) : show())}
+        className="flex items-center gap-1 text-[#1a1a1a] hover:text-[#C0392B] transition-colors text-sm font-medium uppercase tracking-wider"
+      >
+        Construction Updates <ChevronDown size={14} />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full pt-3 z-[1001]">
+          <div className="min-w-[240px] whitespace-nowrap bg-white border border-[#f0e0e0] rounded-md shadow-xl py-2">
+            <Link href="/construction-updates" onClick={() => setOpen(false)} className="block px-4 py-2 text-sm font-semibold text-[#C0392B] hover:bg-[#fff5f5]">
+              All projects
+            </Link>
+            {projects.map((p) => (
+              <Link key={p.slug} href={`/construction-updates/${p.slug}`} onClick={() => setOpen(false)} className="block px-4 py-2 text-sm text-[#1a1a1a] hover:bg-[#fff5f5] hover:text-[#C0392B]">
+                {p.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isEnquireModalOpen, setIsEnquireModalOpen] = useState(false);
+  const [mobileGalleryOpen, setMobileGalleryOpen] = useState(false);
+  const gallery = useGalleryProjects();
 
   return (
     <nav
@@ -48,13 +104,15 @@ const Navbar = () => {
         {/* Desktop Nav */}
         <div className="hidden lg:flex items-center gap-6 desktop-nav">
           {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="text-[#1a1a1a] hover:text-[#C0392B] transition-colors text-sm font-medium uppercase tracking-wider"
-            >
-              {link.name}
-            </Link>
+            <Fragment key={link.name}>
+              <Link
+                href={link.href}
+                className="text-[#1a1a1a] hover:text-[#C0392B] transition-colors text-sm font-medium uppercase tracking-wider"
+              >
+                {link.name}
+              </Link>
+              {link.name === 'Projects' && <ConstructionMenu projects={gallery.projects} load={gallery.load} />}
+            </Fragment>
           ))}
 
           {/* Social Icons */}
@@ -137,14 +195,37 @@ const Navbar = () => {
           >
             <div className="flex flex-col px-6 py-6 gap-5">
               {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-[#1a1a1a] hover:text-[#C0392B] text-base font-medium uppercase tracking-wider transition-colors"
-                >
-                  {link.name}
-                </Link>
+                <Fragment key={link.name}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-[#1a1a1a] hover:text-[#C0392B] text-base font-medium uppercase tracking-wider transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                  {link.name === 'Projects' && (
+                    <div>
+                      <button
+                        type="button"
+                        aria-expanded={mobileGalleryOpen}
+                        onClick={() => { gallery.load(); setMobileGalleryOpen((v) => !v); }}
+                        className="flex items-center gap-2 text-[#1a1a1a] hover:text-[#C0392B] text-base font-medium uppercase tracking-wider transition-colors"
+                      >
+                        Construction Updates <ChevronDown size={16} className={mobileGalleryOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                      </button>
+                      {mobileGalleryOpen && (
+                        <div className="flex flex-col gap-3 mt-3 ml-3 pl-4 border-l-2 border-[#f0e0e0]">
+                          <Link href="/construction-updates" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-semibold text-[#C0392B]">All projects</Link>
+                          {gallery.projects.map((p) => (
+                            <Link key={p.slug} href={`/construction-updates/${p.slug}`} onClick={() => setIsMobileMenuOpen(false)} className="text-sm text-[#1a1a1a] hover:text-[#C0392B]">
+                              {p.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Fragment>
               ))}
 
 
