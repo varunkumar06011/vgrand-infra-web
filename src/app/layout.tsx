@@ -108,9 +108,6 @@ export const metadata = {
     locale: 'en_IN',
     type: 'website',
   },
-  alternates: {
-    canonical: 'https://vgrandgroup.com'
-  },
 }
 
 import { headers } from 'next/headers';
