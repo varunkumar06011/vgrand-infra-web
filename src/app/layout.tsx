@@ -49,9 +49,11 @@ export const metadata = {
     'gated community in ongole',
     'ongole real estate projects',
     'new housing projects in ongole 2026',
-    'plots near ongole highway',
-    'villas in prakasam district',
     'flats near ongole',
+    'flats in koppolu ongole',
+    'flats near nh-16 ongole',
+    'elite homes ongole',
+    'ఒంగోలు లో ఫ్లాట్స్',
     'real estate in prakasam district andhra pradesh',
     'best gated community flats under 30 lakhs in ongole',
     'affordable apartments in ongole for middle class',
@@ -89,8 +91,6 @@ export const metadata = {
     'best housing projects in ongole',
     'ongole property investment opportunities',
     'cheap flats in ongole',
-    'premium villas near ongole',
-    'plots for sale in ongole',
     'real estate companies in ongole',
     'top construction companies in ongole',
     'best real estate company in ongole',
@@ -108,9 +108,6 @@ export const metadata = {
     siteName: 'V Grand Infra',
     locale: 'en_IN',
     type: 'website',
-  },
-  alternates: {
-    canonical: 'https://vgrandgroup.com'
   },
 }
 

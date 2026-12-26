@@ -20,10 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = await getProject(slug);
   if (!project) return {};
   return {
+    alternates: { canonical: `https://vgrandgroup.com/projects/${slug}` },
     title: `${project.name} | ${project.type} in ${project.location} | V Grand Infra`,
     description: `Explore ${project.name}, a ${project.type} project in ${project.location} by V Grand Infra. RERA registered, quality construction and transparent pricing.`,
     keywords: `${project.name.toLowerCase()}, flats in ongole, apartments in ${project.location.toLowerCase()}, real estate in prakasam`,
-    alternates: { canonical: `https://vgrandgroup.com/projects/${slug}` },
   };
 }
 
