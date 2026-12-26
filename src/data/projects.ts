@@ -38,7 +38,7 @@ export const projects = [
     brochure: '/brochures/elite-homes-brochure.pdf'
   },
   {
-    slug: 'tripura',
+    slug: 'v-grand-tripura',
     name: 'Tripura',
     location: 'Koppolu, Ongole',
     type: '2 BHK',
@@ -116,7 +116,7 @@ export const projects = [
   {
     slug: 'v-grand-healthcare',
     name: 'V Grand Healthcare',
-    location: 'Ongole, Andhra Pradesh',
+    location: 'Bhagyanagar, Ongole',
     type: 'Hospital',
     area: 'Details coming soon',
     status: 'Ongoing',
@@ -127,7 +127,7 @@ export const projects = [
     highlights: ['Hospital project by V Grand Healthcare Pvt Ltd','RERA registered','Under construction in Ongole'],
     amenities: [],
     specs: {},
-    image: '/images/earth/hills.webp',
+    image: '/images/group/hospital/concept-front.webp',
     brochure: ''
   },
   {

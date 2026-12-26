@@ -122,7 +122,7 @@ void main(){
   float n = fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
   col += vec3(step(0.9972, n)) * uNight * smoothstep(0.03, 0.35, d.y);
   // dollhouse view: a quiet studio backdrop instead of the sky
-  col = mix(col, mix(vec3(0.028, 0.055, 0.036), vec3(0.085, 0.14, 0.1), smoothstep(-0.7, 0.55, d.y)), uStudio);
+  col = mix(col, mix(vec3(0.016, 0.018, 0.05), vec3(0.06, 0.068, 0.17), smoothstep(-0.7, 0.55, d.y)), uStudio);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

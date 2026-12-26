@@ -3,210 +3,122 @@
 @tailwind utilities;
 
 :root {
-  --forest: #14301c;
-  --meadow: #4a8a2a;
-  --sky: #2f6fdc;
-  --sky-50: #eef4fb;
-  --cream: #f6f3e8;
-  --petal: #fbf7ee;
-  --ink: #1d2a20;
-  --nav-h: 76px;
-  /* Space a page needs at the top to clear the fixed navbar (+ utility bar on desktop). */
-  --page-top: 116px;
+  --font-heading: var(--font-anek);
+  --font-body: var(--font-anek);
+  --night: #1b1d3a;
+  --rust: #b1441a;
+  --haze: #f5f6fb;
+  /* The lift panel: a rail on the left of wide screens, a dock along the bottom of small ones. */
+  --rail: 0px;
+  --dock: calc(68px + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  :root { --rail: 104px; --dock: 0px; }
 }
 
-@media (max-width: 1023px) {
-  :root { --page-top: 64px; }
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
   scroll-behavior: auto !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scrollbar-color: #8b8fb5 transparent;
 }
 
 body {
-  font-family: var(--font-body), 'Inter', sans-serif;
-  font-size: 16px;
-  line-height: 1.75;
-  color: var(--ink);
-  background: var(--petal);
-  overflow-x: hidden;
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--night);
+  background: var(--haze);
+  overflow-x: clip;
+  caret-color: var(--rust);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  text-wrap: balance; /* even line lengths, no stranded last word */
+  font-family: var(--font-heading), Arial, sans-serif;
+  font-weight: 620;
+  font-stretch: 116%;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+  text-wrap: balance;
 }
+h1 { font-size: clamp(38px, 5.6vw, 84px); line-height: 0.98; letter-spacing: -0.032em; }
+h2 { font-size: clamp(30px, 3.9vw, 58px); }
+h3 { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.15; }
 
-/* One stroke weight for every icon */
-svg.lucide { stroke-width: 1.75; }
-
-h1 { font-size: clamp(36px, 6vw, 72px); }
-h2 { font-size: clamp(28px, 4vw, 48px); }
-h3 { font-size: clamp(20px, 2.4vw, 28px); }
-
-p {
-  font-family: var(--font-body), 'Inter', sans-serif;
-  font-size: 16px;
-  line-height: 1.8;
-  color: #3d4a40;
-  text-wrap: pretty;
-}
-
+p { text-wrap: pretty; }
 a { text-decoration: none; }
-
-button, input, select, textarea, label {
-  font-family: var(--font-body), 'Inter', sans-serif;
-}
-
+button, input, select, textarea, label { font-family: inherit; }
 canvas { display: block; max-width: 100vw; }
 img { max-width: 100%; display: block; }
+svg.lucide { stroke-width: 1.75; }
+[lang='te'] { font-family: var(--font-telugu), 'Noto Sans Telugu', sans-serif; letter-spacing: 0; }
 
-::selection { background: var(--meadow); color: #fff; }
-
-:focus-visible {
-  outline: 2px solid var(--sky);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
+::selection { background: var(--rust); color: #fff; }
+:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+.on-night :focus-visible, .on-night:focus-visible { outline-color: #ecc996; }
 
 @layer components {
-  /* Small uppercase label that sits above section headings */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-body), sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #2f5d1e; /* meadow-700 — passes AA at this size */
-  }
-
-  .section { @apply px-5 py-20 md:px-8 md:py-28; }
-  .container-x { @apply mx-auto w-full max-w-[1200px]; }
+  .container-x { @apply mx-auto w-full max-w-[1280px] px-5 md:px-10 lg:px-14; }
+  .section { @apply py-20 md:py-32; }
+  .lede { @apply text-[18px] leading-[1.6] md:text-[20px]; }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors duration-200 active:scale-[0.98];
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[3px] px-6 py-3 text-[16px] font-semibold leading-tight transition-colors duration-200;
   }
-  .btn-primary { @apply bg-meadow-600 text-white hover:bg-meadow-700; }
-  .btn-dark    { @apply bg-forest text-white hover:bg-forest-700; }
-  .btn-ghost   { @apply border border-forest/25 text-forest hover:bg-forest hover:text-white; }
-  .btn-light   { @apply bg-white text-forest hover:bg-cream; }
+  .btn-primary { @apply bg-rust text-white hover:bg-rust-600; }
+  .btn-dark    { @apply bg-night text-white hover:bg-night-700; }
+  .btn-ghost   { @apply border border-night/40 text-night hover:border-night hover:bg-night hover:text-white; }
+  .btn-light   { @apply bg-white text-night hover:bg-timber-300; }
+  .btn-outline { @apply border border-white/50 text-white hover:border-white hover:bg-white hover:text-night; }
+  .btn[disabled] { @apply cursor-not-allowed opacity-60; }
 
-  .card {
-    @apply rounded-xl bg-white border border-forest/15;
+  .link { @apply font-semibold underline decoration-1 underline-offset-[5px] transition-colors hover:text-rust; }
+
+  .field {
+    @apply w-full rounded-[3px] border border-night/30 bg-white px-4 py-3 text-[17px] text-night outline-none transition-colors placeholder:text-night/75 hover:border-night/60 focus:border-rust focus:ring-1 focus:ring-rust;
   }
+  .field-label { @apply mb-1.5 block text-[15px] font-semibold text-night; }
 
-}
-
-/* Feedback animations — used when something the user did has an outcome */
-@keyframes pop {
-  0%   { transform: scale(0.6); opacity: 0; }
-  60%  { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); }
-}
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-6px); }
-  40%, 80% { transform: translateX(6px); }
-}
-@keyframes tick {
-  0%   { opacity: 0.35; transform: translateY(4px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-.anim-pop   { animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-shake { animation: shake 0.4s ease-in-out; }
-.anim-tick  { animation: tick 0.28s ease-out both; }
-
-/* Dot-grid texture — the subtle dither accent used on section backgrounds */
-.dither-bg {
-  background-image: radial-gradient(circle, rgba(47, 111, 220, 0.22) 1px, transparent 1.6px);
-  background-size: 14px 14px;
-}
-.dither-bg-dark {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.10) 1px, transparent 1.6px);
-  background-size: 14px 14px;
+  /* round lift button: the one circular thing on the site, always means "a floor" */
+  .floor {
+    @apply grid shrink-0 place-items-center rounded-full border border-current font-semibold tabular-nums leading-none;
+  }
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
+/* Long legal text */
+.legal { max-width: 70ch; font-size: 18px; }
+.legal h2 { font-size: clamp(22px, 2.1vw, 29px); margin: 2.2em 0 0.6em; }
+.legal p { margin: 0 0 0.8em; }
+.legal ul { margin: 0.5em 0 1em; padding-left: 1.3em; list-style: disc; }
+.legal li { margin: 0.25em 0; }
+.legal a { text-decoration: underline; text-underline-offset: 4px; }
 
-.marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-}
+/* Slider: the thumb is a lift button on a rail */
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--rust) var(--pct), #b9bed6 var(--pct)); }
+.range::-moz-range-track { height: 4px; background: linear-gradient(90deg, var(--rust) var(--pct), #b9bed6 var(--pct)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -13px; border-radius: 50%; background: #fff; border: 8px solid var(--rust); }
+.range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 8px solid var(--rust); }
 
-.marquee-track {
-  display: inline-block;
-  animation: marquee 40s linear infinite;
-  white-space: nowrap;
-}
+/* The three skies of the opening: morning, dusk, night */
+.sky-morning { background: linear-gradient(180deg, #a9c4ea 0%, #c9d6ef 38%, #e6e4f0 68%, #f3e8e2 100%); }
+.sky-dusk    { background: linear-gradient(180deg, #8f93cf 0%, #c3aed3 34%, #f0b9a6 68%, #f8d6b4 100%); }
+.sky-night   { background: linear-gradient(180deg, #121430 0%, #1b1d3a 45%, #343a6b 82%, #5a5688 100%); }
 
-@keyframes drift {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(24px, -10px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-.drift-slow { animation: drift 18s ease-in-out infinite; }
+/* Louvres: slats that turn open to show a picture, like the timber screens on Elite Homes */
+.louvre { position: absolute; inset: 0; display: flex; perspective: 1400px; pointer-events: none; visibility: hidden; }
+.louvre > i { flex: 1; margin: 0 -0.5px; background: linear-gradient(90deg, #a06b34, #c58d4f 30%, #d3a066 70%, #a87339); transform: rotateY(90deg); backface-visibility: hidden; }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-10px); }
-}
-.floaty { animation: floaty 6s ease-in-out infinite; }
+/* Feedback: used when something the visitor did has an outcome */
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+.anim-nudge { animation: nudge 0.3s ease-out; }
 
-/* Virtual tour — slow drift so still photos feel like moving through
-   the room (Ken Burns). Applied to the inner photo layer in PhotoStage. */
-@keyframes tourDrift {
-  0% { transform: scale(1.001) translate(0, 0); }
-  100% { transform: scale(1.085) translate(-1.2%, -0.9%); }
-}
-.tour-drift {
-  animation: tourDrift 24s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-/* Legacy hero carousel zoom (kept for any remaining users of .hero-drift) */
-@keyframes heroDrift {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.05); }
-}
-.hero-drift { animation: heroDrift 8s ease-in-out infinite alternate; }
-
-.motion-safe-gpu {
-  transform: translateZ(0);
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-}
-
-.gpu-accelerated {
-  transform: translateZ(0);
-  will-change: transform;
-  backface-visibility: hidden;
-}
+/* Virtual tour photos: slow drift */
+@keyframes tourDrift { 0% { transform: scale(1.001); } 100% { transform: scale(1.085) translate(-1.2%, -0.9%); } }
+.tour-drift { animation: tourDrift 24s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tour-drift, .hero-drift, .drift-slow, .floaty, .marquee-track,
-  .anim-pop, .anim-shake, .anim-tick {
-    animation: none;
-  }
-}
-
-@media (max-width: 768px) {
-  body { font-size: 15px; }
-  :root { --nav-h: 64px; }
+  .tour-drift, .anim-nudge { animation: none; }
 }

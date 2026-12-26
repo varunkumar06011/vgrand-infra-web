@@ -1,134 +1,59 @@
-'use client';
-
-import { useState, useEffect, useMemo } from 'react';
-import ProjectCard from '@/components/ProjectCard';
+import type { Metadata } from 'next';
 import PageHero from '@/components/ui/PageHero';
-import Reveal from '@/components/ui/Reveal';
+import ProjectList from '@/components/ProjectList';
+import { getAdminClient } from '@/lib/supabaseAdmin';
 import { mergeProjects } from '@/lib/mergeProjects';
 
-const statusTabs = ['All', 'Ongoing', 'Upcoming', 'Completed'] as const;
-const typeTabs = [
-  { label: 'All types', value: 'all' },
-  { label: '3 BHK', value: '3 bhk' },
-  { label: '2 BHK', value: '2 bhk' },
-  { label: 'Gated community', value: 'gated' },
-  { label: 'Hospital', value: 'hospital' },
-];
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'Our Projects | Flats & Apartments in Ongole | V Grand Infra',
+  description: 'Explore V Grand Infra projects in Ongole and Koppolu: Elite Homes 3 BHK gated community (RERA P08440065656), Tripura 2 BHK flats and V Grand Healthcare.',
+  keywords: 'projects in ongole, elite homes ongole, tripura flats koppolu, gated community koppolu, 3bhk ongole price, rera flats ongole',
+  alternates: { canonical: 'https://vgrandgroup.com/projects' },
+};
 
 const promises = [
-  ['Uncompromised material quality', 'We build your homes using the same premium standards and materials we would choose for our own families. No shortcuts, no compromises.'],
+  ['Uncompromised material quality', 'We build your homes with the same premium standards and materials we would choose for our own families. No shortcuts, no compromises.'],
   ['Transparency over everything', 'From clear titles and legal approvals to the actual progress on the ground, what you see is exactly what you get. No hidden charges, no sudden surprises.'],
-  ['Prime, purposeful locations', 'We select locations like Koppolu that offer seamless connectivity — like direct access to the NH-16 Highway — so your family stays connected and your investment grows in value.'],
-  ['Homes, not just buildings', 'We focus on creating practical, well-ventilated, and thriving residential spaces where everyday communities can grow, celebrate, and live securely.'],
+  ['Prime, purposeful locations', 'We choose locations like Koppolu that offer seamless connectivity, with direct access to the NH-16 highway, so your family stays connected and your investment grows in value.'],
+  ['Homes, not just buildings', 'We create practical, well-ventilated and thriving homes where everyday communities can grow, celebrate and live securely.'],
 ];
 
-export default function ProjectsPage() {
-  const [projects, setProjects] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState<(typeof statusTabs)[number]>('All');
-  const [type, setType] = useState('all');
-
-  useEffect(() => {
-    fetch('/api/projects')
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load projects');
-        return res.json();
-      })
-      .then((data) => setProjects(mergeProjects(Array.isArray(data) ? data : [])))
-      // If the API is unavailable, still show the built-in project list.
-      .catch(() => setProjects(mergeProjects([])))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const filtered = useMemo(
-    () =>
-      projects.filter((p) => {
-        const statusMatch = status === 'All' || (p.status || '').toLowerCase() === status.toLowerCase();
-        const typeMatch = type === 'all' || (p.type || '').toLowerCase().includes(type);
-        return statusMatch && typeMatch;
-      }),
-    [projects, status, type]
-  );
-
-  const pill = (active: boolean) =>
-    `rounded-md border px-5 py-2.5 text-[14px] font-medium transition-all ${
-      active ? 'border-forest bg-forest text-white' : 'border-forest/20 bg-white text-forest hover:border-forest'
-    }`;
+export default async function ProjectsPage() {
+  let rows: any[] | null = null;
+  try {
+    const { data } = await getAdminClient().from('projects').select('*').order('created_at', { ascending: false });
+    rows = data;
+  } catch (err) {
+    console.error('Projects: could not load from Supabase, using the built-in list', err);
+  }
 
   return (
     <>
-      <PageHero
-        title="Our projects in Ongole"
-        intro="Ongoing and upcoming homes in Koppolu, plus V Grand Healthcare, a hospital in Ongole."
-      />
+      <PageHero title="Our projects in Ongole" intro="Homes in Koppolu, and V Grand Healthcare, a hospital in Ongole." />
 
-      <section className="section !pt-6">
-        <div className="container-x">
-          {/* Filters */}
-          <div className="mb-12 grid gap-5 rounded-xl border border-forest/10 bg-white p-5 md:p-7">
-            <div>
-              <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-forest/70">Status</p>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-                {statusTabs.map((s) => (
-                  <button key={s} onClick={() => setStatus(s)} aria-pressed={status === s} className={pill(status === s)}>{s}</button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-forest/70">Type</p>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by type">
-                {typeTabs.map((t) => (
-                  <button key={t.value} onClick={() => setType(t.value)} aria-pressed={type === t.value} className={pill(type === t.value)}>{t.label}</button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Grid */}
-          {loading ? (
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3" aria-busy>
-              {[0, 1, 2].map((i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-cream" />)}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="rounded-xl bg-cream px-6 py-16 text-center">
-              <p className="font-heading text-[24px] text-forest">No projects match those filters.</p>
-              <button onClick={() => { setStatus('All'); setType('all'); }} className="btn btn-dark mt-6">Clear filters</button>
-            </div>
-          ) : (
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((project, index) => (
-                <ProjectCard key={project.id || project.slug} project={project} index={index} />
-              ))}
-            </div>
-          )}
-        </div>
+      <section className="pb-24 pt-2 md:pb-36">
+        <div className="container-x"><ProjectList projects={mergeProjects(rows)} /></div>
       </section>
 
-      {/* Promise */}
-      <section className="section bg-cream">
+      <section className="section on-night bg-night text-white">
         <div className="container-x">
-          <Reveal className="max-w-2xl">
-            <p className="eyebrow">Why Ongole trusts us</p>
-            <h2 className="mt-4 font-heading text-forest">Building with honesty, delivering with pride</h2>
-            <p className="mt-5">
-              Buying a home is not just a financial transaction; it is the culmination of years of hard work, sacrifices, and a lifelong dream for your family. At V Grand Infra, we understand the value of every single rupee you invest with us.
-            </p>
-          </Reveal>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {promises.map(([title, body], i) => (
-              <Reveal key={title} delay={(i % 2) * 0.06}>
-                <div className="card h-full p-7">
-                  <h3 className="font-heading text-[22px] text-forest">{title}</h3>
-                  <p className="mt-3 !text-[15px]">{body}</p>
-                </div>
-              </Reveal>
+          <h2 className="max-w-[18ch]">Building with honesty, delivering with pride</h2>
+          <p className="lede mt-7 max-w-[62ch]">
+            Buying a home is not just a financial transaction. It is years of hard work, sacrifice and a lifelong dream for your family. At V Grand Infra, we understand the value of every single rupee you invest with us.
+          </p>
+          <dl className="mt-14 border-t border-white/50">
+            {promises.map(([title, body]) => (
+              <div key={title} className="grid gap-x-12 gap-y-2 border-b border-white/25 py-7 md:grid-cols-[0.8fr_1.2fr]">
+                <dt className="text-[21px] font-semibold leading-snug md:text-[25px]">{title}</dt>
+                <dd className="max-w-[60ch] text-[18px]">{body}</dd>
+              </div>
             ))}
-          </div>
-          <Reveal className="mt-10">
-            <p className="max-w-3xl border-l-2 border-meadow pl-5 font-heading text-[20px] leading-snug text-forest">
-              Our promise: we do not just deliver keys; we deliver peace of mind. Walk into any of our ongoing or upcoming projects in Ongole, look at the construction quality yourself, and talk to our team.
-            </p>
-          </Reveal>
+          </dl>
+          <p className="mt-14 max-w-[42ch] text-[24px] font-semibold leading-snug md:text-[32px]">
+            We do not just deliver keys; we deliver peace of mind. Walk into any of our projects in Ongole, look at the construction quality yourself, and talk to our team.
+          </p>
         </div>
       </section>
     </>

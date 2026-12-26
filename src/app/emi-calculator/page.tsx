@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import PageHero from '@/components/ui/PageHero';
-import Reveal from '@/components/ui/Reveal';
 import EmiCalculator from '@/components/emi/EmiCalculator';
 import { bankPartners } from '@/data/banks';
 
@@ -14,24 +13,19 @@ export const metadata: Metadata = {
 export default function EmiCalculatorPage() {
   return (
     <>
-      <PageHero
-        title="Home loan EMI calculator"
-        intro="Move the sliders to see your monthly EMI and what you'll pay in total."
-      />
-      <section className="section !pt-10">
+      <PageHero title="Home loan EMI calculator" intro="Move the sliders to see your monthly EMI and what you will pay in total." />
+      <section className="pb-24 pt-2 md:pb-36">
         <div className="container-x">
           <EmiCalculator />
 
           {/* Appears only once real bank partners are added in src/data/banks.ts */}
           {bankPartners.length > 0 && (
-            <Reveal className="mt-16 text-center">
-              <p className="eyebrow justify-center">Home loan partners</p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-                {bankPartners.map((b) => (
-                  <span key={b.name} className="font-heading text-[20px] text-forest/70">{b.name}</span>
-                ))}
-              </div>
-            </Reveal>
+            <div className="mt-20">
+              <h2 className="!text-[clamp(26px,2.6vw,38px)]">Home loan partners</h2>
+              <ul className="mt-5 flex flex-wrap gap-x-10 gap-y-3 text-[21px] font-semibold">
+                {bankPartners.map((b) => <li key={b.name}>{b.name}</li>)}
+              </ul>
+            </div>
           )}
         </div>
       </section>

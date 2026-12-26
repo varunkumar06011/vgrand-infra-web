@@ -47,7 +47,7 @@ const shiftAt = (keys: ShiftKey[], t: number) => {
   return keys[keys.length - 1][1];
 };
 
-const MAX_RATE = 0.035;
+const MAX_RATE = 0.09;
 
 export default function FlatScene({ url, plan, camPath, lookPath, shiftKeys = [], progressRef, instant = false, onReady, onError }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);

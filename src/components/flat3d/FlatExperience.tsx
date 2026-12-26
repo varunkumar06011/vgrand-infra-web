@@ -6,7 +6,7 @@ import {
   Minimize, Moon, Pause, Play, RotateCcw, SkipForward, Sofa, Sun, UtensilsCrossed, Volume2, VolumeX, WashingMachine, X,
 } from 'lucide-react';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
-import { SITE_NAME, SITE_PROJECT_AREA, SITE_WHATSAPP_NUMBER } from '@/lib/site';
+import { SITE_NAME, SITE_WHATSAPP_NUMBER } from '@/lib/site';
 import { Ambient } from './audio';
 import { FlatEngine, pickQuality, type Mode, type RoomInfo, type TourState } from './engine';
 import PlanSvg from './PlanSvg';
@@ -15,33 +15,33 @@ import { STYLE_LIST, type StyleId } from './styles';
 import { TIME_MAX, TIME_MIN, timeLabel } from './world';
 
 const CSS = `
-.flat3d-label{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:rgba(20,48,28,.8);color:#fff;font:600 12px/1.25 var(--font-body),Inter,sans-serif;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s;will-change:transform}
-.flat3d-label:hover,.flat3d-label:focus-visible{background:#3b7122}
+.flat3d-label{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:rgba(27,29,58,.8);color:#fff;font:600 12px/1.25 var(--font-body),sans-serif;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s;will-change:transform}
+.flat3d-label:hover,.flat3d-label:focus-visible{background:#b1441a}
 .flat3d-label span{font-weight:400;font-size:10.5px;opacity:.82;font-variant-numeric:tabular-nums}
 @media (max-width:640px){.flat3d-label{padding:3px 7px;font-size:10.5px}.flat3d-label span{font-size:9.5px}}
 .flat3d-range{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;touch-action:none;margin:0}
 .flat3d-range:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:99px}
 .flat3d-range::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#f39a63 0%,#ffe6b8 9%,#bfe0ff 24%,#d4ebff 55%,#ffd68f 72%,#ff8748 82%,#4b4f88 90%,#0c1230 100%)}
 .flat3d-range::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#f39a63 0%,#ffe6b8 9%,#bfe0ff 24%,#d4ebff 55%,#ffd68f 72%,#ff8748 82%,#4b4f88 90%,#0c1230 100%)}
-.flat3d-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid #3b7122;box-shadow:0 2px 8px rgba(0,0,0,.45)}
-.flat3d-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #3b7122;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.flat3d-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid #b1441a;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.flat3d-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #b1441a;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .flat3d-split{position:absolute;top:0;bottom:0;left:0;width:0;opacity:0;transition:opacity .35s;will-change:transform}
 .flat3d-split-line{position:absolute;top:0;bottom:0;left:-1px;width:2px;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.12),0 0 18px rgba(255,255,255,.45)}
 .flat3d-split-hit{position:absolute;top:0;bottom:0;left:-22px;width:44px;cursor:ew-resize;touch-action:none}
-.flat3d-split-knob{position:absolute;top:50%;left:0;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;color:#14301c;display:grid;place-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:ew-resize;touch-action:none;transition:transform .15s}
-.flat3d-split-knob:hover,.flat3d-split-knob:focus-visible{transform:translate(-50%,-50%) scale(1.08);outline:none;box-shadow:0 0 0 3px #3b7122,0 4px 18px rgba(0,0,0,.35)}
-.flat3d-split-tag{position:absolute;white-space:nowrap;padding:6px 11px;border-radius:999px;font:600 12px/1 var(--font-body),Inter,sans-serif;color:#fff;background:rgba(20,48,28,.82);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
-[lang=te] .font-heading,[lang=te].font-body,[lang=te] .flat3d-label,[lang=te] .flat3d-split-tag{font-family:var(--font-telugu),"Noto Sans Telugu",var(--font-body),Inter,sans-serif}
+.flat3d-split-knob{position:absolute;top:50%;left:0;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;color:#1b1d3a;display:grid;place-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:ew-resize;touch-action:none;transition:transform .15s}
+.flat3d-split-knob:hover,.flat3d-split-knob:focus-visible{transform:translate(-50%,-50%) scale(1.08);outline:none;box-shadow:0 0 0 3px #b1441a,0 4px 18px rgba(0,0,0,.35)}
+.flat3d-split-tag{position:absolute;white-space:nowrap;padding:6px 11px;border-radius:999px;font:600 12px/1 var(--font-body),sans-serif;color:#fff;background:rgba(27,29,58,.82);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+[lang=te] .font-heading,[lang=te].font-body,[lang=te] .flat3d-label,[lang=te] .flat3d-split-tag{font-family:var(--font-telugu),"Noto Sans Telugu",var(--font-body),sans-serif}
 .flat3d-rooms{scrollbar-width:none}.flat3d-rooms::-webkit-scrollbar{display:none}
 @keyframes flat3d-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .flat3d-in{animation:flat3d-in .45s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){.flat3d-in{animation:none}}
 `;
 
-const panel = 'border border-white/15 bg-forest/80 text-white shadow-lift backdrop-blur-md';
-const iconBtn = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-forest/80 text-white backdrop-blur-md transition-colors hover:bg-forest-700';
+const panel = 'border border-white/15 bg-night/90 text-white';
+const iconBtn = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-night/90 text-white transition-colors hover:bg-night-700';
 const seg = (on: boolean) =>
-  `rounded-md px-3 py-2 text-[13px] font-semibold transition-colors ${on ? 'bg-cream text-forest' : 'text-white/80 hover:bg-white/10 hover:text-white'}`;
+  `rounded-[3px] px-3 py-2 text-[13px] font-semibold transition-colors ${on ? 'bg-white text-night' : 'text-white/80 hover:bg-white/10 hover:text-white'}`;
 
 const STICK = 46;
 
@@ -134,7 +134,7 @@ function Joystick({ onMove, lift = 0 }: { onMove: (x: number, y: number) => void
     <div
       ref={base}
       aria-label="Walk joystick"
-      className="absolute left-[max(18px,env(safe-area-inset-left))] h-[116px] w-[116px] touch-none select-none rounded-full border-2 border-white/80 bg-forest/40 backdrop-blur-sm"
+      className="absolute left-[max(18px,env(safe-area-inset-left))] h-[116px] w-[116px] touch-none select-none rounded-full border-2 border-white/80 bg-night/40"
       style={{ bottom: `calc(env(safe-area-inset-bottom) + ${138 + lift}px)` }}
     >
       <div ref={knob} className="pointer-events-none absolute left-1/2 top-1/2 h-12 w-12 rounded-full bg-white/95 shadow-lg" style={{ transform: 'translate(-50%,-50%)' }} />
@@ -399,7 +399,7 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
       aria-label={`3D walkthrough of the ${projectName} ${bhk} flat`}
       lang={lang}
       data-lenis-prevent
-      className="fixed inset-0 z-[10000] select-none overflow-hidden bg-[#0d1a11] font-body text-white"
+      className="fixed inset-0 z-[10000] select-none overflow-hidden bg-night-900 font-body text-white"
       style={{ overscrollBehavior: 'none' }}
     >
       <style>{CSS}</style>
@@ -432,12 +432,12 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
         <div className="pointer-events-auto flex min-w-0 items-center gap-2">
           {live && (
             <>
-              <div className={`${panel} hidden min-w-0 rounded-xl px-4 py-2 sm:block`}>
-                <p className="!text-[10px] font-semibold uppercase !leading-tight tracking-[0.2em] !text-meadow-400">{SITE_NAME}</p>
+              <div className={`${panel} hidden min-w-0 rounded-[3px] px-4 py-2 sm:block`}>
+                <p className="!text-[12px] font-semibold !leading-tight !text-timber-300">{SITE_NAME}</p>
                 <p className="truncate font-heading !text-[16px] !leading-tight !text-white">{projectName} · {bhk}</p>
               </div>
               {plans.length > 1 && (
-                <div className={`${panel} flex rounded-xl p-1`} role="group" aria-label={S.whichFlat}>
+                <div className={`${panel} flex rounded-[3px] p-1`} role="group" aria-label={S.whichFlat}>
                   {plans.map((id) => (
                     <button key={id} type="button" className={seg(plan === id)} aria-pressed={plan === id} onClick={() => choosePlan(id)}>
                       {id === 'east' || id === 'west'
@@ -457,7 +457,7 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
               onClick={toggleLang}
               lang={lang === 'en' ? 'te' : 'en'}
               aria-label={S.langAria}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-forest/80 px-3.5 text-[14px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-forest-700"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-night/90 px-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-night-700"
               style={lang === 'en' ? { fontFamily: 'var(--font-telugu), "Noto Sans Telugu", sans-serif' } : undefined}
             >
               <Languages size={17} aria-hidden /> {S.langSwitch}
@@ -481,10 +481,9 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
 
       {/* ---------------- welcome ---------------- */}
       {!live && !error && (
-        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-forest via-forest/80 to-forest/10 md:items-center md:bg-gradient-to-r md:from-forest md:via-forest/85 md:to-transparent">
+        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-night-900 via-night-900/80 to-night-900/10 md:items-center md:bg-gradient-to-r md:from-night-900 md:via-night-900/85 md:to-transparent">
           <div className="flat3d-in max-h-full w-full overflow-y-auto px-5 pb-[max(22px,env(safe-area-inset-bottom))] pt-20 md:max-w-[560px] md:px-12 md:py-10">
-            <p className="!text-[11px] font-semibold uppercase tracking-[0.22em] !text-meadow-400">{SITE_NAME} · {SITE_PROJECT_AREA}</p>
-            <h1 className={`mt-3 font-heading ${lang === 'te' ? '!text-[clamp(26px,4.2vw,42px)] !leading-[1.25]' : '!text-[clamp(30px,5vw,50px)] !leading-[1.05]'} text-white`}>{S.title(projectName)}</h1>
+            <h1 className={` font-heading ${lang === 'te' ? '!text-[clamp(26px,4.2vw,42px)] !leading-[1.25]' : '!text-[clamp(30px,5vw,50px)] !leading-[1.05]'} text-white`}>{S.title(projectName)}</h1>
             <p className="mt-4 max-w-[46ch] !text-[15px] !leading-relaxed !text-white/80 md:!text-[16px]">{S.intro(bhk)}</p>
 
             <div className={`mt-6 grid gap-3 ${plans.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`} role="group" aria-label={S.chooseFlat}>
@@ -495,7 +494,7 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
                   aria-pressed={plan === id}
                   onClick={() => choosePlan(id)}
                   disabled={!ready}
-                  className={`flex items-center gap-3 rounded-xl border p-2.5 text-left transition-colors disabled:opacity-60 md:p-3 ${plan === id ? 'border-meadow-400 bg-white/10' : 'border-white/15 hover:border-white/40'}`}
+                  className={`flex items-center gap-3 rounded-[3px] border p-2.5 text-left transition-colors disabled:opacity-60 md:p-3 ${plan === id ? 'border-timber-300 bg-white/10' : 'border-white/15 hover:border-white/40'}`}
                 >
                   <PlanSvg plan={id} className="h-[68px] w-[48px] shrink-0 md:h-[84px] md:w-[58px]" />
                   <span className="min-w-0">
@@ -510,12 +509,12 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
               <button type="button" onClick={() => go(true)} disabled={!ready} className="btn btn-primary min-h-[48px] w-full !px-5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
                 <Play size={17} /> {ready ? S.start : S.preparing}
               </button>
-              <button type="button" onClick={() => go(false)} disabled={!ready} className="btn min-h-[48px] w-full border border-white/35 !px-5 text-white hover:bg-white hover:text-forest disabled:opacity-50 sm:w-auto">
+              <button type="button" onClick={() => go(false)} disabled={!ready} className="btn btn-outline w-full !px-5 disabled:opacity-50 sm:w-auto">
                 <Footprints size={17} /> {S.explore}
               </button>
             </div>
             <div className="mt-4 h-[3px] w-full max-w-[420px] overflow-hidden rounded-full bg-white/15" aria-hidden={ready}>
-              <div className="h-full rounded-full bg-meadow-400 transition-[width,opacity] duration-500" style={{ width: `${Math.max(6, progress * 100)}%`, opacity: ready ? 0 : 1 }} />
+              <div className="h-full rounded-full bg-timber-300 transition-[width,opacity] duration-500" style={{ width: `${Math.max(6, progress * 100)}%`, opacity: ready ? 0 : 1 }} />
             </div>
             <p className="mt-3 max-w-[48ch] !text-[12.5px] !leading-relaxed !text-white/60">
               {touch ? S.howTouch : S.howMouse} {S.music}
@@ -526,12 +525,12 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
 
       {/* ---------------- error ---------------- */}
       {error && (
-        <div className="absolute inset-0 grid place-items-center bg-forest p-6 text-center">
+        <div className="absolute inset-0 grid place-items-center bg-night p-6 text-center">
           <div className="max-w-[420px]">
             <p className="!text-white">{error}</p>
             <div className="mt-5 flex justify-center gap-3">
               <button type="button" onClick={restart} className="btn btn-primary">Reload the 3D view</button>
-              <button type="button" onClick={onClose} className="btn border border-white/35 text-white hover:bg-white hover:text-forest">Close</button>
+              <button type="button" onClick={onClose} className="btn btn-outline">Close</button>
             </div>
           </div>
         </div>
@@ -549,9 +548,9 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
 
           {/* guided tour card */}
           {touring && !compare && (
-            <div className={`${panel} flat3d-in absolute inset-x-2.5 top-[66px] rounded-2xl p-3.5 max-md:landscape:left-auto max-md:landscape:w-[320px] md:inset-x-auto ${bar ? 'md:bottom-[180px]' : 'md:bottom-[104px]'} md:left-4 md:top-auto md:w-[360px] md:p-5`}>
+            <div className={`${panel} flat3d-in absolute inset-x-2.5 top-[66px] rounded-[3px] p-3.5 max-md:landscape:left-auto max-md:landscape:w-[320px] md:inset-x-auto ${bar ? 'md:bottom-[180px]' : 'md:bottom-[104px]'} md:left-4 md:top-auto md:w-[360px] md:p-5`}>
               <div className="flex items-center justify-between gap-3">
-                <p className="!text-[11px] font-semibold uppercase tracking-[0.2em] !text-meadow-400">
+                <p className="!text-[13px] font-semibold !text-timber-300">
                   {S.guided} · <span className="tabular-nums">{String(Math.min(tour.step + 1, tour.total)).padStart(2, '0')} / {String(tour.total).padStart(2, '0')}</span>
                 </p>
                 <div className="flex items-center gap-1">
@@ -567,7 +566,7 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
                 </div>
               </div>
               <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-meadow-400 transition-[width] duration-700" style={{ width: `${((tour.step + (tour.stop ? 1 : 0.5)) / Math.max(1, tour.total)) * 100}%` }} />
+                <div className="h-full rounded-full bg-timber-300 transition-[width] duration-700" style={{ width: `${((tour.step + (tour.stop ? 1 : 0.5)) / Math.max(1, tour.total)) * 100}%` }} />
               </div>
               {tour.stop ? (
                 <div key={tour.stop.id} className="flat3d-in mt-3" aria-live="polite">
@@ -585,9 +584,9 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
 
           {/* end of tour */}
           {done && (
-            <div className={`absolute inset-0 grid place-items-end bg-gradient-to-t from-forest/85 via-forest/20 to-transparent p-3 md:place-items-center md:bg-none md:p-6 ${bar ? 'pb-[226px]' : 'pb-[150px]'}`}>
-              <div className={`${panel} flat3d-in w-full max-w-[460px] rounded-2xl p-5 md:p-7`}>
-                <p className="!text-[11px] font-semibold uppercase tracking-[0.2em] !text-meadow-400">{label(plan)} · {bhk}</p>
+            <div className={`absolute inset-0 grid place-items-end bg-gradient-to-t from-night-900/85 via-night-900/20 to-transparent p-3 md:place-items-center md:bg-none md:p-6 ${bar ? 'pb-[226px]' : 'pb-[150px]'}`}>
+              <div className={`${panel} flat3d-in w-full max-w-[460px] rounded-[3px] p-5 md:p-7`}>
+                <p className="!text-[13px] font-semibold !text-timber-300">{label(plan)} · {bhk}</p>
                 <h2 className="mt-2 font-heading !text-[26px] !leading-tight text-white md:!text-[32px]">{S.doneTitle}</h2>
                 <p className="mt-2 !text-[14.5px] !leading-relaxed !text-white/80">{S.doneBody}</p>
                 <div className="mt-5 flex flex-wrap gap-2.5">
@@ -607,18 +606,18 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
 
           {/* compare toolbar */}
           {compare && (
-            <div className={`${panel} flat3d-in absolute inset-x-0 top-[62px] mx-auto flex w-fit max-w-[calc(100vw-20px)] items-center gap-1 rounded-xl p-1 md:top-[78px]`} role="group" aria-label="Compare furnished and bare shell">
+            <div className={`${panel} flat3d-in absolute inset-x-0 top-[62px] mx-auto flex w-fit max-w-[calc(100vw-20px)] items-center gap-1 rounded-[3px] p-1 md:top-[78px]`} role="group" aria-label="Compare furnished and bare shell">
               <button type="button" className={`${seg(false)} !px-2.5 sm:!px-3`} onClick={() => jump(1)}>{lang === 'te' ? S.bare : <>{S.bareShort}<span className="hidden sm:inline"> shell</span></>}</button>
               <button type="button" className={`${seg(false)} !px-2.5 sm:!px-3`} onClick={() => jump(0.5)}>{S.split}</button>
               <button type="button" className={seg(false)} onClick={() => jump(0)}>{S.furnished}</button>
               <span className="mx-1 h-6 w-px bg-white/20" aria-hidden />
-              <button type="button" onClick={closeCompare} className="rounded-md bg-cream px-3 py-2 text-[13px] font-semibold text-forest">{S.done}</button>
+              <button type="button" onClick={closeCompare} className="rounded-[3px] bg-white px-3 py-2 text-[13px] font-semibold text-night">{S.done}</button>
             </div>
           )}
           {!compare && !furnished && (
             <div className={`${panel} flat3d-in absolute inset-x-0 top-[62px] mx-auto flex w-fit max-w-[calc(100vw-20px)] items-center gap-2 rounded-full py-1 pl-4 pr-1 text-[12.5px] md:top-[78px]`}>
               <span className="whitespace-nowrap">{S.bareNote}</span>
-              <button type="button" onClick={() => engineRef.current?.setFurnished(true)} className="inline-flex items-center gap-1.5 rounded-full bg-meadow-600 px-3 py-1.5 font-semibold hover:bg-meadow-500">
+              <button type="button" onClick={() => engineRef.current?.setFurnished(true)} className="inline-flex items-center gap-1.5 rounded-full bg-rust px-3 py-1.5 font-semibold hover:bg-rust-600">
                 <Sofa size={14} /> {S.furnish}
               </button>
             </div>
@@ -652,7 +651,7 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
                       onClick={() => engineRef.current?.enterRoom(r.id)}
                       aria-current={on ? 'location' : undefined}
                       aria-label={S.goRoom(name)}
-                      className={`flex h-[64px] min-w-[86px] max-w-[132px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 text-center text-[12.5px] font-semibold leading-tight backdrop-blur-md transition-colors ${on ? 'border-cream bg-cream text-forest' : 'border-white/15 bg-forest/80 text-white hover:bg-forest-700'}`}
+                      className={`flex h-[64px] min-w-[86px] max-w-[132px] shrink-0 flex-col items-center justify-center gap-1 rounded-[3px] border px-2.5 text-center text-[12.5px] font-semibold leading-tight transition-colors ${on ? 'border-white bg-white text-night' : 'border-white/15 bg-night/90 text-white hover:bg-night-700'}`}
                     >
                       <Icon size={22} aria-hidden />
                       <span className="line-clamp-2">{name}</span>
@@ -661,13 +660,13 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
                 })}
               </nav>
             )}
-            <div className={`${panel} pointer-events-auto mx-auto flex max-w-[1040px] flex-wrap items-center gap-2 rounded-2xl p-2 md:flex-nowrap md:gap-3 md:p-2.5`}>
+            <div className={`${panel} pointer-events-auto mx-auto flex max-w-[1040px] flex-wrap items-center gap-2 rounded-[3px] p-2 md:flex-nowrap md:gap-3 md:p-2.5`}>
               <div className="order-2 flex gap-2 md:order-1">
-                <button type="button" onClick={tourButton} className="inline-flex h-11 items-center gap-2 rounded-lg bg-meadow-600 px-3.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-meadow-700 md:px-4">
+                <button type="button" onClick={tourButton} className="inline-flex h-11 items-center gap-2 rounded-[3px] bg-rust px-3.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-rust-600 md:px-4">
                   {tour.status === 'running' ? <Pause size={16} /> : <Play size={16} />}
                   <span>{tour.status === 'running' ? S.pauseShort : tour.status === 'paused' ? S.resumeShort : <>{S.tour}<span className="hidden lg:inline">{S.tourLong}</span></>}</span>
                 </button>
-                <button type="button" onClick={toggleView} aria-pressed={mode === 'doll'} className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 px-3.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-white/10 md:px-4">
+                <button type="button" onClick={toggleView} aria-pressed={mode === 'doll'} className="inline-flex h-11 items-center gap-2 rounded-[3px] border border-white/20 px-3.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-white/10 md:px-4">
                   {mode === 'walk' ? <Box size={16} /> : <Footprints size={16} />}
                   <span className="sr-only sm:not-sr-only">{mode === 'walk' ? S.doll : S.walkIn}</span>
                 </button>
@@ -676,7 +675,7 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
                   onClick={compare ? closeCompare : openCompare}
                   aria-pressed={compare}
                   title={S.compareTitle}
-                  className={`inline-flex h-11 items-center gap-2 rounded-lg border px-3.5 text-[13.5px] font-semibold transition-colors md:px-4 ${compare ? 'border-cream bg-cream text-forest' : 'border-white/20 text-white hover:bg-white/10'}`}
+                  className={`inline-flex h-11 items-center gap-2 rounded-[3px] border px-3.5 text-[13.5px] font-semibold transition-colors md:px-4 ${compare ? 'border-white bg-white text-night' : 'border-white/20 text-white hover:bg-white/10'}`}
                 >
                   <Columns2 size={16} />
                   <span>{S.compare}</span>
@@ -687,15 +686,15 @@ export default function FlatExperience({ onClose, projectName = 'Elite Homes', p
                 type="button"
                 onClick={() => chooseStyle(STYLE_LIST[(STYLE_LIST.findIndex((s) => s.id === style) + 1) % STYLE_LIST.length].id)}
                 aria-label={`Interior style: ${STYLE_LIST.find((s) => s.id === style)?.name}. Tap to change.`}
-                className="order-3 flex h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg bg-black/25 px-3 text-left sm:hidden"
+                className="order-3 flex h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-[3px] bg-black/25 px-3 text-left sm:hidden"
               >
                 <span className="min-w-0">
-                  <span className="block text-[10px] uppercase leading-none tracking-[0.14em] text-white/60">{S.style}</span>
+                  <span className="block text-[12px] leading-none text-white/75">{S.style}</span>
                   <span className="mt-1 block truncate text-[13px] font-semibold leading-none">{STYLE_LIST.find((s) => s.id === style)?.short}</span>
                 </span>
                 <ArrowRight size={15} className="shrink-0 text-white/70" aria-hidden />
               </button>
-              <div className="order-3 hidden flex-1 justify-end rounded-lg bg-black/20 p-1 sm:flex md:order-2 md:flex-none" role="group" aria-label="Interior style">
+              <div className="order-3 hidden flex-1 justify-end rounded-[3px] bg-black/20 p-1 sm:flex md:order-2 md:flex-none" role="group" aria-label="Interior style">
                 {STYLE_LIST.map((s) => (
                   <button key={s.id} type="button" title={s.blurb} className={`${seg(style === s.id)} flex-1 !px-2.5 md:flex-none md:!px-3`} aria-pressed={style === s.id} onClick={() => chooseStyle(s.id)}>
                     <span className="lg:hidden">{s.short}</span><span className="hidden lg:inline">{s.name}</span>

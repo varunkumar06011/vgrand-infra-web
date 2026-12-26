@@ -5,16 +5,20 @@ import { PLANS, planBounds, type PlanId } from './plans';
  * A small line drawing of a flat, generated from the same plan data the 3D model is built
  * from — so the thumbnail can never disagree with the walkthrough.
  */
-export default function PlanSvg({ plan, className, tone = 'dark' }: { plan: PlanId; className?: string; tone?: 'dark' | 'light' }) {
+export default function PlanSvg({ plan, className, tone = 'dark', wallsOnly, wallColor }: {
+  plan: PlanId; className?: string; tone?: 'dark' | 'light';
+  /** just the walls, in one colour: a slice of the stacked model (see PlanModel) */
+  wallsOnly?: boolean; wallColor?: string;
+}) {
   const p = PLANS[plan];
   const [x0, y0, x1, y1] = planBounds(p);
   const pad = 1.6;
   const dark = tone === 'dark';
-  const wall = dark ? '#f6f3e8' : '#14301c';
+  const wall = wallColor ?? (dark ? '#f5f6fb' : '#1b1d3a');
   const fill: Record<string, string> = dark
-    ? { main: 'rgba(246,243,232,0.10)', master: 'rgba(246,243,232,0.2)', bath: 'rgba(106,168,62,0.30)', deck: 'rgba(106,168,62,0.55)' }
-    : { main: 'rgba(20,48,28,0.05)', master: 'rgba(20,48,28,0.12)', bath: 'rgba(74,138,42,0.22)', deck: 'rgba(74,138,42,0.42)' };
-  const glass = dark ? '#9cc7ea' : '#2f6fdc';
+    ? { main: 'rgba(197,141,79,0.34)', master: 'rgba(197,141,79,0.5)', bath: 'rgba(160,190,230,0.30)', deck: 'rgba(177,68,26,0.62)' }
+    : { main: 'rgba(197,141,79,0.2)', master: 'rgba(197,141,79,0.36)', bath: 'rgba(110,130,190,0.24)', deck: 'rgba(177,68,26,0.4)' };
+  const glass = dark ? '#a9c4ea' : '#4c66b5';
 
   const walls: React.ReactNode[] = [];
   p.walls.forEach((w, i) => {
@@ -40,15 +44,15 @@ export default function PlanSvg({ plan, className, tone = 'dark' }: { plan: Plan
   const ay = top ? y0 - 0.5 : y1 + 0.5;
 
   return (
-    <svg className={className} viewBox={`${x0 - pad} ${y0 - pad - 1.4} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad + 2.8}`} role="img" aria-label={`${p.label} floor plan`}>
-      {p.rooms.map((r) => (
+    <svg className={className} viewBox={`${x0 - pad} ${y0 - pad - 1.4} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad + 2.8}`} {...(wallsOnly ? { 'aria-hidden': true } : { role: 'img', 'aria-label': `${p.label} floor plan` })}>
+      {!wallsOnly && p.rooms.map((r) => (
         <rect key={r.id} x={r.r[0]} y={r.r[1]} width={r.r[2] - r.r[0]} height={r.r[3] - r.r[1]} fill={fill[r.floor]} />
       ))}
       {walls}
-      {main && (
+      {main && !wallsOnly && (
         <path
           d={top ? `M ${ax - 1.3} ${ay - 2} L ${ax + 1.3} ${ay - 2} L ${ax} ${ay} Z` : `M ${ax - 1.3} ${ay + 2} L ${ax + 1.3} ${ay + 2} L ${ax} ${ay} Z`}
-          fill="#6aa83e"
+          fill="#f39a72"
         />
       )}
     </svg>

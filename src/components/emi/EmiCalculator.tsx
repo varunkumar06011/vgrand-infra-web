@@ -19,10 +19,10 @@ function Slider({
 }) {
   const pct = ((value - min) / (max - min)) * 100;
   return (
-    <div>
+    <div className="border-b border-night/25 py-6">
       <div className="mb-3 flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-[13px] font-semibold uppercase tracking-[0.14em] text-forest/70">{label}</label>
-        <span className="font-heading text-[22px] text-forest">{display}</span>
+        <label htmlFor={id} className="text-[18px]">{label}</label>
+        <span className="text-right text-[21px] font-semibold md:text-[25px]">{display}</span>
       </div>
       <input
         id={id}
@@ -31,9 +31,10 @@ function Slider({
         max={max}
         step={step}
         value={value}
+        aria-valuetext={display}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-full accent-meadow-600"
-        style={{ background: `linear-gradient(to right, #3b7122 ${pct}%, rgba(20,48,28,0.12) ${pct}%)` }}
+        className="range"
+        style={{ '--pct': `${pct}%` } as React.CSSProperties}
       />
     </div>
   );
@@ -55,77 +56,51 @@ export default function EmiCalculator() {
     return { price, loan, emi, total, interest: total - loan, down: price - loan };
   }, [priceL, downPct, rate, years]);
 
-  // Donut: principal vs interest
-  const C = 2 * Math.PI * 70;
-  const principalShare = r.total ? r.loan / r.total : 1;
+  const loanShare = r.total ? (r.loan / r.total) * 100 : 100;
 
   return (
-    <div className="grid gap-8 tabular-nums lg:grid-cols-[1.15fr_0.85fr]">
-      <div className="card p-6 md:p-10">
-        <div className="mb-8">
-          <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-forest/70">Quick-fill from a project</p>
-          <div className="flex flex-wrap gap-2">
-            {presets.map((p) => (
-              <button
-                key={p.name}
-                type="button"
-                onClick={() => setPriceL(p.price)}
-                className={`rounded-md border px-4 py-2 text-[13px] font-medium transition ${
-                  priceL === p.price ? 'border-meadow-600 bg-meadow-600 text-white' : 'border-forest/20 text-forest hover:border-forest'
-                }`}
-              >
-                {p.name} · ₹{p.price} L
-              </button>
-            ))}
-          </div>
+    <div className="grid gap-12 tabular-nums lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+      <div>
+        <div className="flex flex-wrap items-center gap-3 border-b border-night pb-6">
+          <span className="mr-2 text-[18px]">Start from a project</span>
+          {presets.map((p) => (
+            <button
+              key={p.name}
+              type="button"
+              aria-pressed={priceL === p.price}
+              onClick={() => setPriceL(p.price)}
+              className={`btn !min-h-[44px] !px-4 !py-2 ${priceL === p.price ? 'btn-dark' : 'btn-ghost'}`}
+            >
+              {p.name}, ₹{p.price} lakhs
+            </button>
+          ))}
         </div>
 
-        <div className="grid gap-9">
-          <Slider id="price" label="Property price" value={priceL} min={10} max={150} step={1} onChange={setPriceL} display={`₹${priceL} Lakhs`} />
-          <Slider id="down" label="Down payment" value={downPct} min={10} max={80} step={5} onChange={setDownPct} display={`${downPct}%  ·  ${inr(r.down)}`} />
-          <Slider id="rate" label="Interest rate (p.a.)" value={rate} min={6} max={14} step={0.05} onChange={setRate} display={`${rate.toFixed(2)}%`} />
-          <Slider id="years" label="Loan tenure" value={years} min={5} max={30} step={1} onChange={setYears} display={`${years} years`} />
-        </div>
-        <p className="mt-8 text-[12px] !text-forest/70">
-          Estimates only. Actual rates, eligibility and charges depend on your bank. Down-payment, registration and other charges are not included.
+        <Slider id="price" label="Property price" value={priceL} min={10} max={150} step={1} onChange={setPriceL} display={`₹${priceL} lakhs`} />
+        <Slider id="down" label="Down payment" value={downPct} min={10} max={80} step={5} onChange={setDownPct} display={`${downPct}% (${inr(r.down)})`} />
+        <Slider id="rate" label="Interest rate, per year" value={rate} min={6} max={14} step={0.05} onChange={setRate} display={`${rate.toFixed(2)}%`} />
+        <Slider id="years" label="Loan tenure" value={years} min={5} max={30} step={1} onChange={setYears} display={`${years} years`} />
+
+        <p className="mt-6 max-w-[62ch] text-[16px]">
+          Estimates only. Actual rates, eligibility and charges depend on your bank. Down payment, registration and other charges are not included.
         </p>
       </div>
 
-      <div className="grid content-start gap-6">
-        <div className="relative overflow-hidden rounded-xl bg-forest p-8 text-white">
-          <div className="relative">
-            <p className="text-[12px] uppercase tracking-[0.2em] text-white/60">Your monthly EMI</p>
-            <p key={Math.round(r.emi)} className="anim-tick mt-2 font-heading text-[clamp(38px,5vw,56px)] leading-none !text-white" aria-live="polite">{inr(r.emi)}</p>
+      <div className="on-night self-start bg-night p-7 text-white md:p-10 lg:sticky lg:top-10">
+        <p className="text-[18px]">Your monthly EMI</p>
+        <p className="mt-2 text-[clamp(42px,4.8vw,68px)] font-semibold leading-none tracking-tight [font-stretch:112%]" aria-live="polite">{inr(r.emi)}</p>
 
-            <div className="mt-8 flex items-center gap-6">
-              <svg viewBox="0 0 180 180" className="h-36 w-36 shrink-0 -rotate-90" role="img" aria-label={`Principal ${Math.round(principalShare * 100)} percent, interest ${Math.round((1 - principalShare) * 100)} percent`}>
-                <circle cx="90" cy="90" r="70" fill="none" stroke="#6aa83e" strokeWidth="22" opacity="0.35" />
-                <circle
-                  cx="90" cy="90" r="70" fill="none" stroke="#6aa83e" strokeWidth="22"
-                  strokeDasharray={`${C * principalShare} ${C}`}
-                  style={{ transition: 'stroke-dasharray 400ms ease' }}
-                />
-                <circle
-                  cx="90" cy="90" r="70" fill="none" stroke="#9cc6f5" strokeWidth="22"
-                  strokeDasharray={`${C * (1 - principalShare)} ${C}`}
-                  strokeDashoffset={-C * principalShare}
-                  style={{ transition: 'stroke-dasharray 400ms ease, stroke-dashoffset 400ms ease' }}
-                />
-              </svg>
-              <ul className="grid gap-4 text-[14px]">
-                <li><span className="mb-1 flex items-center gap-2 text-white/60"><i className="h-2.5 w-2.5 rounded-full bg-meadow-400" />Loan amount</span><b className="font-heading text-[19px] font-medium">{inr(r.loan)}</b></li>
-                <li><span className="mb-1 flex items-center gap-2 text-white/60"><i className="h-2.5 w-2.5 rounded-full bg-[#9cc6f5]" />Total interest</span><b className="font-heading text-[19px] font-medium">{inr(r.interest)}</b></li>
-              </ul>
-            </div>
-
-            <div className="mt-8 flex items-baseline justify-between border-t border-white/15 pt-5 text-[14px]">
-              <span className="text-white/60">Total payable</span>
-              <b className="font-heading text-[20px] font-medium">{inr(r.total)}</b>
-            </div>
-          </div>
+        {/* what the total is made of */}
+        <div aria-hidden className="mt-10 flex h-14 w-full overflow-hidden">
+          <div className="bg-timber-300 transition-[width] duration-300" style={{ width: `${loanShare}%` }} />
+          <div className="flex-1 bg-rust" />
         </div>
-
-        <Link href="/site-visit" className="btn btn-primary w-full">Book a site visit</Link>
+        <dl className="mt-4">
+          <div className="flex items-center justify-between gap-4 border-b border-white/25 py-3.5"><dt className="flex items-center gap-3"><i aria-hidden className="h-4 w-4 bg-timber-300" />Loan amount</dt><dd className="text-[20px] font-semibold">{inr(r.loan)}</dd></div>
+          <div className="flex items-center justify-between gap-4 border-b border-white/25 py-3.5"><dt className="flex items-center gap-3"><i aria-hidden className="h-4 w-4 bg-rust" />Total interest</dt><dd className="text-[20px] font-semibold">{inr(r.interest)}</dd></div>
+          <div className="flex items-center justify-between gap-4 py-3.5"><dt>Total payable</dt><dd className="text-[20px] font-semibold">{inr(r.total)}</dd></div>
+        </dl>
+        <Link href="/site-visit" className="btn btn-light mt-6 w-full">Book a site visit</Link>
       </div>
     </div>
   );

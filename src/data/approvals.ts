@@ -14,8 +14,7 @@ export interface Approval {
 export const approvals: Approval[] = [
   { entity: 'V Grand Infra', kind: 'Company', note: 'Registered real estate developer' },
   { entity: 'Elite Homes', kind: 'Residential', reraNo: 'P08440065656', slug: 'elite-homes', note: '3 BHK gated community, Koppolu' },
-  { entity: 'Tripura', kind: 'Residential', slug: 'tripura', note: '2 BHK apartments, Koppolu' },
-  { entity: 'V Grand Gateway', kind: 'Residential', slug: 'v-grand-gateway', note: '2 & 3 BHK premium flats' },
+  { entity: 'Tripura', kind: 'Residential', slug: 'v-grand-tripura', note: '2 BHK apartments, Koppolu' },
   { entity: 'V Grand Healthcare', kind: 'Healthcare', slug: 'v-grand-healthcare', note: 'Hospital, Ongole' },
 ];
 

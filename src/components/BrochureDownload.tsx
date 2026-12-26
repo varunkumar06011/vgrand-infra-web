@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useGoogleLogin } from '@react-oauth/google';
-import { X, Loader2, CheckCircle2, Download } from 'lucide-react';
+import { Check, Download, Loader2 } from 'lucide-react';
+import Modal from '@/components/ui/Modal';
 import { trackFb } from '@/lib/fbq';
 
 interface BrochureDownloadProps {
@@ -19,6 +20,43 @@ const GoogleIcon = () => (
   </svg>
 );
 
+/** Only mounted when Google sign-in is configured: the hook needs its provider around it. */
+function GoogleSignIn({ onProfile, onError, busy, setBusy }: {
+  onProfile: (p: { name: string; email: string }) => void;
+  onError: (message: string) => void;
+  busy: boolean;
+  setBusy: (b: boolean) => void;
+}) {
+  const login = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+        });
+        const profile = await res.json();
+        onProfile({ name: profile.name, email: profile.email });
+      } catch {
+        onError('Google did not share your details. Fill the form in instead.');
+      } finally {
+        setBusy(false);
+      }
+    },
+    onError: () => {
+      onError('Google sign-in did not finish. Fill the form in instead.');
+      setBusy(false);
+    },
+    onNonOAuthError: () => setBusy(false),
+  });
+  return (
+    <>
+      <button type="button" onClick={() => { setBusy(true); login(); }} disabled={busy} className="btn btn-ghost w-full bg-white">
+        {busy ? <Loader2 className="animate-spin" size={18} /> : <><GoogleIcon /> Continue with Google</>}
+      </button>
+      <p className="my-5 text-center text-[16px]">or fill in your details</p>
+    </>
+  );
+}
+
 export default function BrochureDownload({ brochureUrl, projectName }: BrochureDownloadProps) {
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', email: '' });
@@ -28,35 +66,16 @@ export default function BrochureDownload({ brochureUrl, projectName }: BrochureD
   const [googleUser, setGoogleUser] = useState<{ name: string; email: string } | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-  const googleEnabled = !!googleClientId;
+  const googleEnabled = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-        });
-        const profile = await res.json();
-        setGoogleUser({ name: profile.name, email: profile.email });
-        setFormData((prev) => ({ ...prev, name: profile.name, email: profile.email }));
-        setGoogleLoading(false);
-      } catch {
-        setError('Failed to get Google profile. Please fill manually.');
-        setGoogleLoading(false);
-      }
-    },
-    onError: () => {
-      setError('Google sign-in failed. Please fill manually.');
-      setGoogleLoading(false);
-    },
-  });
-
-  const handleGoogleSignIn = () => {
-    if (!googleEnabled) return;
-    setGoogleLoading(true);
+  const close = () => {
+    setShowModal(false);
     setError(null);
-    googleLogin();
+    if (success) {
+      setSuccess(false);
+      setFormData({ name: '', phone: '', email: '' });
+      setGoogleUser(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -66,7 +85,7 @@ export default function BrochureDownload({ brochureUrl, projectName }: BrochureD
 
     const phoneRegex = /^\d{10}$/;
     if (!phoneRegex.test(formData.phone)) {
-      setError('Phone number must be exactly 10 digits');
+      setError('Enter a 10-digit mobile number.');
       setLoading(false);
       return;
     }
@@ -86,27 +105,18 @@ export default function BrochureDownload({ brochureUrl, projectName }: BrochureD
       if (result.success) {
         trackFb('Lead', { content_name: projectName, content_category: 'brochure_download' });
         setSuccess(true);
-        setTimeout(() => {
-          const link = document.createElement('a');
-          link.href = brochureUrl;
-          link.download = '';
-          link.target = '_blank';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-
-          setTimeout(() => {
-            setShowModal(false);
-            setSuccess(false);
-            setFormData({ name: '', phone: '', email: '' });
-            setGoogleUser(null);
-          }, 1500);
-        }, 800);
+        const link = document.createElement('a');
+        link.href = brochureUrl;
+        link.download = '';
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       } else {
-        setError(result.error || 'Something went wrong. Please try again.');
+        setError(result.error || 'Your details were not sent. Try again, or call us.');
       }
     } catch {
-      setError('Failed to submit. Please check your connection.');
+      setError('Your details were not sent. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -114,198 +124,66 @@ export default function BrochureDownload({ brochureUrl, projectName }: BrochureD
 
   return (
     <>
-      <button
-        onClick={() => setShowModal(true)}
-        style={{
-          flex: 1,
-          textAlign: 'center',
-          border: '2px solid #3b7122',
-          color: '#3b7122',
-          padding: '14px 32px',
-          borderRadius: 6,
-          textDecoration: 'none',
-          fontWeight: 700,
-          fontSize: 15,
-          background: 'transparent',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          cursor: 'pointer',
-          transition: 'background 0.2s, color 0.2s',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = '#3b7122';
-          e.currentTarget.style.color = '#fff';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'transparent';
-          e.currentTarget.style.color = '#3b7122';
-        }}
-      >
-        <Download size={18} /> Download Brochure
-      </button>
+      <button type="button" onClick={() => setShowModal(true)} className="btn btn-ghost"><Download size={18} /> Download brochure</button>
 
-      {showModal && (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 sm:p-6">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-            onClick={() => !loading && !success && !googleLoading && setShowModal(false)}
-          />
-
-          <div className="relative w-full max-w-md bg-white rounded-lg shadow-2xl overflow-hidden">
-            <button
-              onClick={() => !loading && !success && !googleLoading && setShowModal(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors z-10"
-              disabled={loading || success || googleLoading}
-            >
-              <X size={22} />
-            </button>
-
-            <div className="p-6 sm:p-8">
-              {success ? (
-                <div className="flex flex-col items-center justify-center py-10 text-center space-y-4">
-                  <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
-                    <CheckCircle2 size={32} />
-                  </div>
-                  <h2 className="text-xl font-bold text-slate-800">Thank You!</h2>
-                  <p className="text-slate-600 text-sm">Your brochure is downloading now. We have saved your details and will be in touch soon.</p>
-                </div>
-              ) : (
-                <>
-                  <div className="mb-6">
-                    <h2 className="text-xl font-bold text-slate-800">Download Brochure</h2>
-                    <p className="text-slate-500 mt-1 text-sm">
-                      Please share your details to download the <strong>{projectName}</strong> brochure.
-                    </p>
-                  </div>
-
-                  {!googleUser && googleEnabled && (
-                    <>
-                      <button
-                        onClick={handleGoogleSignIn}
-                        disabled={googleLoading}
-                        className="w-full py-3 border border-slate-300 rounded-xl font-semibold text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-sm mb-4"
-                      >
-                        {googleLoading ? (
-                          <Loader2 className="animate-spin" size={18} />
-                        ) : (
-                          <>
-                            <GoogleIcon /> Sign in with Google
-                          </>
-                        )}
-                      </button>
-
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="flex-1 h-px bg-slate-200" />
-                        <span className="text-xs text-slate-400 font-medium">or fill manually</span>
-                        <div className="flex-1 h-px bg-slate-200" />
-                      </div>
-                    </>
-                  )}
-
-                  {googleUser && (
-                    <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-bold">
-                        {googleUser.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-slate-800 truncate">{googleUser.name}</p>
-                        <p className="text-xs text-slate-500 truncate">{googleUser.email}</p>
-                      </div>
-                      <button
-                        onClick={() => {
-                          setGoogleUser(null);
-                          setFormData((prev) => ({ ...prev, name: '', email: '' }));
-                        }}
-                        className="text-xs text-slate-400 hover:text-red-500 font-medium"
-                        disabled={loading}
-                      >
-                        Change
-                      </button>
-                    </div>
-                  )}
-
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    {!googleUser && (
-                      <div>
-                        <label htmlFor="bd-name" className="block text-sm font-semibold text-slate-700 mb-1">
-                          Full Name *
-                        </label>
-                        <input
-                          type="text"
-                          id="bd-name"
-                          required
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#3b7122] focus:border-transparent outline-none transition-all text-slate-800 text-sm"
-                          placeholder="Enter your full name"
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        />
-                      </div>
-                    )}
-
-                    <div>
-                      <label htmlFor="bd-phone" className="block text-sm font-semibold text-slate-700 mb-1">
-                        Phone Number *
-                      </label>
-                      <input
-                        type="tel"
-                        id="bd-phone"
-                        required
-                        maxLength={10}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#3b7122] focus:border-transparent outline-none transition-all text-slate-800 text-sm"
-                        placeholder="10 digit mobile number"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })}
-                      />
-                    </div>
-
-                    {!googleUser && (
-                      <div>
-                        <label htmlFor="bd-email" className="block text-sm font-semibold text-slate-700 mb-1">
-                          Email <span className="text-slate-400 font-normal">(optional)</span>
-                        </label>
-                        <input
-                          type="email"
-                          id="bd-email"
-                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#3b7122] focus:border-transparent outline-none transition-all text-slate-800 text-sm"
-                          placeholder="your@email.com"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        />
-                      </div>
-                    )}
-
-                    {error && (
-                      <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-xs rounded-lg">
-                        {error}
-                      </div>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full py-3.5 bg-[#3b7122] text-white font-bold rounded-xl shadow-lg shadow-red-900/20 hover:bg-[#2f5d1e] active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm"
-                    >
-                      {loading ? (
-                        <Loader2 className="animate-spin" size={18} />
-                      ) : (
-                        <>
-                          <Download size={18} /> Download Now
-                        </>
-                      )}
-                    </button>
-
-                    <p className="text-center text-[11px] text-slate-400">
-                      Your details are safe with us. We will only contact you regarding this project.
-                    </p>
-                  </form>
-                </>
-              )}
-            </div>
+      <Modal open={showModal} onClose={close} title="Download brochure" locked={loading || googleLoading}>
+        {success ? (
+          <div role="status" className="py-6">
+            <span className="floor h-14 w-14 border-leaf bg-leaf text-white"><Check size={26} /></span>
+            <h2 className="mt-6 !text-[32px]">Your brochure is downloading</h2>
+            <p className="mt-3">If it did not start, <a href={brochureUrl} target="_blank" rel="noopener noreferrer" className="link">open the brochure</a>. We have saved your details and will be in touch soon.</p>
+            <button type="button" onClick={close} className="btn btn-dark mt-7">Close</button>
           </div>
-        </div>
-      )}
+        ) : (
+          <>
+            <h2 className="!text-[32px]">Download brochure</h2>
+            <p className="mb-6 mt-2">Share your details to get the {projectName} brochure.</p>
+
+            {!googleUser && googleEnabled && (
+              <GoogleSignIn
+                busy={googleLoading}
+                setBusy={setGoogleLoading}
+                onError={setError}
+                onProfile={(p) => { setError(null); setGoogleUser(p); setFormData((prev) => ({ ...prev, name: p.name, email: p.email })); }}
+              />
+            )}
+
+            {googleUser && (
+              <div className="mb-5 flex items-center gap-4 border-y border-night/25 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{googleUser.name}</span>
+                  <span className="block truncate text-[15px]">{googleUser.email}</span>
+                </span>
+                <button type="button" disabled={loading} onClick={() => { setGoogleUser(null); setFormData((prev) => ({ ...prev, name: '', email: '' })); }} className="link">Change</button>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="grid gap-5" aria-label="Download brochure">
+              {!googleUser && (
+                <div>
+                  <label htmlFor="bd-name" className="field-label">Full name</label>
+                  <input type="text" id="bd-name" required autoComplete="name" className="field" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+                </div>
+              )}
+              <div>
+                <label htmlFor="bd-phone" className="field-label">Mobile number</label>
+                <input type="tel" id="bd-phone" required maxLength={10} inputMode="numeric" autoComplete="tel-national" placeholder="10 digits" className="field" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })} />
+              </div>
+              {!googleUser && (
+                <div>
+                  <label htmlFor="bd-email" className="field-label">Email <span className="font-normal">(optional)</span></label>
+                  <input type="email" id="bd-email" autoComplete="email" className="field" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                </div>
+              )}
+              {error && <p role="alert" key={error} className="anim-nudge rounded-[3px] bg-rust-100 px-4 py-3 text-[15px] text-rust-600">{error}</p>}
+              <button type="submit" disabled={loading} className="btn btn-primary">
+                {loading ? <><Loader2 className="animate-spin" size={18} /> Sending</> : <><Download size={18} /> Download brochure</>}
+              </button>
+              <p className="text-[15px]">Your details are safe with us. We will only contact you about this project.</p>
+            </form>
+          </>
+        )}
+      </Modal>
     </>
   );
 }

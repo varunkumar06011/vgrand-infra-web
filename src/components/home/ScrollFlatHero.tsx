@@ -2,50 +2,21 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import Link from 'next/link';
+import type Lenis from 'lenis';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import { SITE_WHATSAPP_NUMBER } from '@/lib/site';
-import type { FlatTourChapter, FlatTourConfig } from '@/data/flatTours';
+import type { FlatTourConfig } from '@/data/flatTours';
+import { gsap, useGSAP } from '@/lib/gsap';
 
 // three.js + model are only fetched on the client, after first paint
 const FlatScene = dynamic(() => import('./FlatScene'), { ssr: false });
 
-
-function ChapterBlock({ progress, chapter, last, first, calm, children }: {
-  progress: MotionValue<number>; chapter: FlatTourChapter; last: boolean; first: boolean; calm: boolean; children: React.ReactNode;
-}) {
-  const [a, b] = chapter.range;
-  const fade = Math.min(0.03, (b - a) / 3);
-  // function-form transforms keep these on the JS main thread; the keyframe form is promoted to a
-  // scroll-linked CSS animation whose timeline disagrees with the sticky container
-  const level = (p: number) => {
-    if (p < a) return first ? 1 : 0;
-    if (p < a + fade) return first ? 1 : (p - a) / fade;
-    if (last || p < b - fade) return 1;
-    return p < b ? (b - p) / fade : 0;
-  };
-  const opacity = useTransform(progress, level);
-  const y = useTransform(progress, (p) => {
-    if (calm) return 0;
-    if (p < a + fade) return first ? 0 : 28 * (1 - level(p));
-    if (last || p < b - fade) return 0;
-    return -28 * (1 - level(p));
-  });
-  const pe = useTransform(progress, (p) => (p > a + 0.01 && (last || p < b - 0.01) ? 'auto' : 'none'));
-  const align = chapter.align === 'left' ? 'items-start text-left' : chapter.align === 'right' ? 'items-end text-right' : 'items-center text-center';
-  return (
-    <motion.div
-      style={{ opacity, y, pointerEvents: pe }}
-      className={`absolute inset-0 flex flex-col justify-end md:justify-center ${align} px-6 md:px-[8vw] pb-[calc(12vh_+_100vh_-_100svh)] md:pb-0`}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-const eyebrow = "text-[11px] md:text-xs tracking-[4px] uppercase font-bold text-white mb-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] before:content-[''] before:inline-block before:w-8 before:h-[2px] before:bg-[#3b7122] before:align-middle before:mr-3";
-const headline = 'font-heading font-extrabold text-white leading-[1.02] tracking-tight text-[clamp(34px,5.4vw,76px)] max-w-[14ch] drop-shadow-[0_4px_30px_rgba(0,0,0,0.65)]';
-const sub = 'mt-5 text-white/90 text-[15px] md:text-lg leading-relaxed max-w-[44ch] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]';
+const PLACE = {
+  left: 'items-start text-left',
+  right: 'items-end text-right',
+  center: 'items-center text-center',
+} as const;
 
 /**
  * Scroll-pinned 3D intro for a project page. `fallback` is rendered instead when the
@@ -78,44 +49,45 @@ export default function ScrollFlatHero({ tour, projectName, fallback }: {
     });
   }, []);
 
-  // gentler wheel/touch travel while the tour is on screen, so each flick moves the camera less
-  useEffect(() => {
-    type L = { options: { wheelMultiplier?: number; touchMultiplier?: number } };
-    const lenis = (window as unknown as { __lenis?: L }).__lenis;
-    if (!lenis) return;
-    const prev = { w: lenis.options.wheelMultiplier, t: lenis.options.touchMultiplier };
-    lenis.options.wheelMultiplier = 0.3;
-    lenis.options.touchMultiplier = 0.7;
-    return () => { lenis.options.wheelMultiplier = prev.w; lenis.options.touchMultiplier = prev.t; };
-  }, []);
+  const usable = status !== 'fallback';
+  useGSAP(() => {
+    if (!usable || !sectionRef.current) return;
+    const rise = calm ? 0 : 32;
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => { progressRef.current = s.progress; } },
+    });
+    const last = tour.chapters.length - 1;
+    gsap.utils.toArray<HTMLElement>('[data-chapter]', sectionRef.current).forEach((el, i) => {
+      const [a, b] = tour.chapters[i].range;
+      const fade = Math.min(0.03, (b - a) / 3);
+      if (i > 0) tl.fromTo(el, { autoAlpha: 0, y: rise }, { autoAlpha: 1, y: 0, duration: fade }, a);
+      if (i < last) tl.to(el, { autoAlpha: 0, y: -rise, duration: fade }, b - fade);
+    });
+    tl.fromTo('[data-rail]', { scaleY: 0 }, { scaleY: 1, duration: 1 }, 0);
+  }, { dependencies: [usable, calm], scope: sectionRef, revertOnUpdate: true });
 
-  // the section is padded by the header height, so the pinned stage sits right under the header from the first pixel
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-  useMotionValueEvent(scrollYProgress, 'change', (v) => { progressRef.current = v; });
-
-  const hintOpacity = useTransform(scrollYProgress, (p) => Math.max(0, 1 - p / 0.03));
-  const railScale = useTransform(scrollYProgress, (p) => p);
-
-  if (status === 'fallback') return <>{fallback}</>;
+  if (!usable) return <>{fallback}</>;
 
   const lastIdx = tour.chapters.length - 1;
+  const skip = (e: React.MouseEvent) => {
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    if (!lenis) return;
+    e.preventDefault();
+    lenis.scrollTo('#details', { immediate: true, force: true });
+  };
 
   return (
     <section
       ref={sectionRef}
       style={{ height: `${tour.scrollVh}vh` }}
-      className="relative pt-[64px] lg:pt-[76px] bg-[radial-gradient(ellipse_at_50%_40%,#3a1612_0%,#120d0d_70%)]"
+      className="on-night relative bg-night-900"
       aria-label={`3D tour of the ${projectName} flat`}
     >
-      {/*
-        Pinned under the navbar (64px, 76px from lg). 100vh is the full screen with the browser's
-        toolbars hidden on mobile, so the 3D view reaches the bottom edge once the page scrolls,
-        instead of leaving a dark strip where the toolbar used to be.
-      */}
-      <div className="sticky overflow-hidden w-full top-[64px] lg:top-[76px] h-[calc(100vh_-_64px)] lg:h-[calc(100vh_-_76px)]">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
-          style={{ backgroundImage: `url('${tour.poster}')`, opacity: status === 'ready' ? 0 : 0.35 }}
+          style={{ backgroundImage: `url('${tour.poster}')`, opacity: status === 'ready' ? 0 : 1 }}
         />
         {status !== 'checking' && !paused && (
           <div className={`absolute inset-0 transition-opacity duration-1000 ${status === 'ready' ? 'opacity-100' : 'opacity-0'}`}>
@@ -133,49 +105,39 @@ export default function ScrollFlatHero({ tour, projectName, fallback }: {
           </div>
         )}
 
-        {/* readability: soft vignette + a gentle darkening, text also carries its own shadow */}
-        <div className="absolute inset-0 pointer-events-none bg-black/10" />
-        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,0.28)_100%)]" />
-
-        {tour.chapters.map((c, i) => (
-          <ChapterBlock key={i} progress={scrollYProgress} chapter={c} first={i === 0} last={i === lastIdx} calm={calm}>
-            <p className={eyebrow}>{c.eyebrow}</p>
-            {i === 0 ? (
-              <h1 className={headline}>
-                {c.title}
-                <span className="sr-only"> {projectName} — V Grand Infra, Ongole</span>
-              </h1>
-            ) : (
-              <h2 className={headline}>{c.title}</h2>
-            )}
-            <p className={sub}>{c.text}</p>
-            {i === lastIdx && (
-              <div className="mt-8 flex flex-wrap gap-4 justify-center">
-                <a
-                  href={tour.ctaHref}
-                  className="bg-[#3b7122] hover:bg-[#2f5d1e] text-white py-4 px-9 rounded-md font-bold text-[15px] no-underline transition-colors"
-                >
-                  {tour.ctaLabel}
-                </a>
-                <WhatsAppButton variant="pill" phoneNumber={SITE_WHATSAPP_NUMBER} showText={true} />
+        {tour.chapters.map((c, i) => {
+          const Title = i === 0 ? 'h1' : 'h2';
+          return (
+            <div
+              key={c.title}
+              data-chapter
+              className={`pointer-events-none absolute inset-0 flex flex-col justify-end text-white ${i ? 'invisible opacity-0' : ''} ${PLACE[c.align]}`}
+            >
+              {/* a pool of night behind the words, so they read against any room */}
+              <div className={`w-full px-5 pb-[calc(var(--dock)+76px)] pt-40 md:px-10 lg:px-14 lg:pb-24 ${PLACE[c.align]} flex flex-col bg-[linear-gradient(0deg,rgba(18,20,48,0.92)_0%,rgba(18,20,48,0.7)_52%,rgba(18,20,48,0)_100%)]`}>
+                <Title className="max-w-[16ch] !text-[clamp(32px,5vw,76px)]">
+                  {c.title}
+                  {i === 0 && <span className="sr-only">, {projectName} by V Grand Infra, Ongole</span>}
+                </Title>
+                <p className="lede mt-4 max-w-[44ch] font-medium">{c.text}</p>
+                {i === lastIdx && (
+                  <div className="pointer-events-auto mt-7 flex flex-wrap justify-center gap-3">
+                    <a href={tour.ctaHref} className="btn btn-primary">{tour.ctaLabel}</a>
+                    <Link href="/site-visit" className="btn btn-light">Book a site visit</Link>
+                    <WhatsAppButton variant="pill" phoneNumber={SITE_WHATSAPP_NUMBER} />
+                  </div>
+                )}
               </div>
-            )}
-          </ChapterBlock>
-        ))}
+            </div>
+          );
+        })}
 
-        {status === 'loading' && (
-          <div className="absolute bottom-[calc(2.5rem_+_100vh_-_100svh)] left-1/2 -translate-x-1/2 text-white/70 text-xs tracking-[3px] uppercase">
-            Loading 3D flat…
-          </div>
-        )}
-
-        <motion.div style={{ opacity: hintOpacity }} className="absolute bottom-[calc(2rem_+_100vh_-_100svh)] left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none">
-          <span className="text-white/80 text-[10px] tracking-[4px] uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">Scroll</span>
-          <span className="block w-px h-10 bg-gradient-to-b from-white/80 to-transparent animate-pulse" />
-        </motion.div>
-
-        <div className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 h-40 w-px bg-white/20 overflow-hidden">
-          <motion.div style={{ scaleY: railScale }} className="origin-top h-full w-full bg-[#3b7122]" />
+        <div className="absolute inset-x-0 bottom-dock flex items-center justify-between gap-6 px-5 py-5 text-[16px] font-semibold text-white md:px-10 lg:px-14">
+          <span role="status">{status === 'ready' ? 'Scroll to walk' : 'Preparing the 3D flat'}</span>
+          <a href="#details" onClick={skip} className="py-2 underline underline-offset-4 lg:mr-16">Skip to price and details</a>
+        </div>
+        <div aria-hidden className="absolute right-0 top-0 h-full w-1 bg-white/25">
+          <div data-rail className="h-full w-full origin-top scale-y-0 bg-rust" />
         </div>
       </div>
     </section>

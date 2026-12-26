@@ -1,33 +1,26 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, Noto_Sans_Telugu } from 'next/font/google'
-import Navbar from '@/components/Navbar';
+import { Anek_Latin, Anek_Telugu } from 'next/font/google'
+import LiftMenu from '@/components/LiftMenu';
 import Footer from '@/components/Footer';
 import RouteHandler from '@/components/RouteHandler';
 import SmoothScroll from '@/components/SmoothScroll';
 import "./globals.css";
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import InfraOnly from '@/components/group/InfraOnly';
+import PublicOnly, { PageFrame } from '@/components/PublicOnly';
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-heading',
-  display: 'swap'
+// Anek is one family drawn for Indian scripts, so English and Telugu match. The width axis lets
+// headlines open out while body text stays regular.
+const anek = Anek_Latin({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['wdth'],
+  variable: '--font-anek',
+  display: 'swap',
 })
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-body',
-  display: 'swap'
-})
-
-// Telugu tour text — not preloaded; the font file is fetched only if a
-// user actually switches the tour UI to తెలుగు.
-const notoTelugu = Noto_Sans_Telugu({
+// Telugu — not preloaded; the browser fetches it only on pages that show Telugu text.
+const anekTelugu = Anek_Telugu({
   subsets: ['telugu'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-telugu',
   display: 'swap',
   preload: false,
@@ -111,42 +104,40 @@ export const metadata = {
   },
 }
 
-import { headers } from 'next/headers';
 import VisitTracker from '@/components/VisitTracker';
 import ClickTracker from '@/components/ClickTracker';
 import ConsentPopup from '@/components/ConsentPopup';
 import FbClickTracker from '@/components/FbClickTracker';
 import Script from 'next/script';
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headersList = await headers();
-  const fullPath = headersList.get('x-url') || '';
-  const isAdmin = fullPath.includes('/admin');
-
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   const fbPixelId = process.env.NEXT_PUBLIC_FB_PIXEL_ID;
   const content = (
     <>
+      <a href="#content" className="fixed left-4 top-4 z-[3000] -translate-y-24 bg-white px-4 py-3 font-semibold text-night focus:translate-y-0">Skip to content</a>
       <VisitTracker />
-      {!isAdmin && <FbClickTracker />}
-      {!isAdmin && <ClickTracker />}
-      {!isAdmin && <ConsentPopup />}
       <RouteHandler />
-      {!isAdmin && <InfraOnly><Navbar /></InfraOnly>}
+      <PublicOnly>
+        <FbClickTracker />
+        <ClickTracker />
+        <ConsentPopup />
+        <LiftMenu />
+      </PublicOnly>
       <SmoothScroll>
-        <main>{children}</main>
+        <PageFrame>
+          <div id="content">{children}</div>
+        </PageFrame>
       </SmoothScroll>
-      {!isAdmin && (
-        <InfraOnly>
-          <Footer />
-          <WhatsAppButton variant="floating" phoneNumber="919030143333" />
-        </InfraOnly>
-      )}
+      <PublicOnly>
+        <Footer />
+        <WhatsAppButton variant="floating" phoneNumber="919030143333" />
+      </PublicOnly>
     </>
   );
 
@@ -198,10 +189,9 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${notoTelugu.variable}`} suppressHydrationWarning>
-      <body className={inter.className} suppressHydrationWarning>
-        {!isAdmin && (
-          <>
+    <html lang="en" className={`${anek.variable} ${anekTelugu.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        <PublicOnly>
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c') }}
@@ -210,8 +200,7 @@ export default async function RootLayout({
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema).replace(/</g, '\\u003c') }}
             />
-          </>
-        )}
+        </PublicOnly>
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />

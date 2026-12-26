@@ -1,28 +1,23 @@
 import type { ReactNode } from 'react';
-import Reveal from './Reveal';
+import FloorSign from './FloorSign';
 
 interface PageHeroProps {
-  /** Only use when it adds information the title doesn't already say. */
-  eyebrow?: string;
   title: ReactNode;
   intro?: ReactNode;
   children?: ReactNode;
 }
 
-/** Shared page header: pale sky wash + dither texture, sits under the fixed navbar. */
-export default function PageHero({ eyebrow, title, intro, children }: PageHeroProps) {
+/** Shared page header: the morning sky from the home page, the title, and the floor you are on. */
+export default function PageHero({ title, intro, children }: PageHeroProps) {
   return (
-    <header className="relative overflow-hidden bg-sky-50 px-5 pb-16 pt-[148px] md:px-8 md:pb-20 md:pt-[176px]">
-      <div className="dither-bg absolute inset-0 opacity-70" aria-hidden />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-petal to-transparent" />
-      <div className="container-x relative">
-        <Reveal>
-          {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
-          {/* -ml nudges the large serif's left edge optically flush with the body text below */}
-          <h1 className="-ml-[0.04em] max-w-[880px] font-heading text-forest">{title}</h1>
-          {intro && <p className="mt-6 max-w-[640px] !text-[18px] !text-forest/75">{intro}</p>}
+    <header className="relative bg-[linear-gradient(180deg,#bfd0ee_0%,#dcdfee_58%,#f5f6fb_100%)]">
+      <div className="container-x flex items-start justify-between gap-10 pb-14 pt-14 md:pb-20 md:pt-24">
+        <div className="min-w-0">
+          <h1 className="max-w-[15ch] md:max-w-[17ch]">{title}</h1>
+          {intro && <p className="lede mt-6 max-w-[56ch] text-night/85">{intro}</p>}
           {children}
-        </Reveal>
+        </div>
+        <FloorSign className="hidden text-[clamp(120px,13vw,190px)] md:grid" />
       </div>
     </header>
   );

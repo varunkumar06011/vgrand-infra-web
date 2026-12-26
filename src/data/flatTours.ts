@@ -5,7 +5,6 @@ export type FlatTourChapter = {
   /** scroll-progress window (0..1) in which this text is on screen */
   range: [number, number];
   align: 'left' | 'center' | 'right';
-  eyebrow: string;
   title: string;
   text: string;
 };
@@ -68,17 +67,17 @@ const flatTours: Record<string, FlatTourConfig> = {
   'elite-homes': {
     modelUrl: '/models/flat-premium.glb',
     plan: 'east',
-    poster: '/images/ban a.png',
-    scrollVh: 4500,
+    poster: '/images/elite-homes.webp',
+    scrollVh: 2400,
     camPath: ELITE_KEYS.map(([x, y]) => at(x, y)),
     lookPath: ELITE_KEYS.map(([, , lx, ly, h]) => at(lx, ly, h)),
     chapters: [
-      { range: [0, 0.07], align: 'left', eyebrow: 'V Grand Infra · Koppolu, Ongole', title: 'Step inside Elite Homes.', text: 'Start in the living room — then scroll to walk every room of the flat.' },
-      { range: [0.17, 0.25], align: 'right', eyebrow: '01 — Kitchen', title: 'Open to the living space.', text: 'The kitchen sits right beside the living and dining areas.' },
-      { range: [0.375, 0.47], align: 'left', eyebrow: '02 — Bedroom', title: 'Room to rest.', text: 'Step through the door into the first bedroom.' },
-      { range: [0.56, 0.695], align: 'right', eyebrow: '03 — Second bedroom', title: 'Down the passage.', text: 'The passage leads to the second bedroom and the master suite.' },
-      { range: [0.755, 0.84], align: 'left', eyebrow: '04 — Master bedroom', title: 'The master suite.', text: 'A larger bedroom with its own attached bath.' },
-      { range: [0.945, 1], align: 'center', eyebrow: '05 — Dining', title: 'Come see it in person.', text: 'Book a site visit and walk through Elite Homes for real.' },
+      { range: [0, 0.07], align: 'left', title: 'Step inside Elite Homes', text: 'Start in the living room, then scroll to walk every room of the flat.' },
+      { range: [0.17, 0.25], align: 'right', title: 'A kitchen open to the living space', text: 'It sits right beside the living and dining areas.' },
+      { range: [0.375, 0.47], align: 'left', title: 'A bedroom to rest in', text: 'Step through the door into the first bedroom.' },
+      { range: [0.56, 0.695], align: 'right', title: 'Down the passage', text: 'The passage leads to the second bedroom and the master suite.' },
+      { range: [0.755, 0.84], align: 'left', title: 'The master suite', text: 'A larger bedroom with its own attached bath.' },
+      { range: [0.945, 1], align: 'center', title: 'Come and see it in person', text: 'Book a site visit and walk through Elite Homes for real.' },
     ],
     ctaLabel: 'Take the full walkthrough',
     ctaHref: '#walkthrough',

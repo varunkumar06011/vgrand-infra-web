@@ -6,7 +6,7 @@ import { trackFb } from '@/lib/fbq';
 interface WhatsAppButtonProps {
   phoneNumber?: string;
   message?: string;
-  variant?: 'floating' | 'inline' | 'banner' | 'pill';
+  variant?: 'floating' | 'inline' | 'banner' | 'pill' | 'dock';
   projectName?: string | null;
   title?: string;
   showText?: boolean;
@@ -41,73 +41,64 @@ const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
 
   const waUrl = `https://wa.me/${phoneNumber}?text=${encodedMsg}`;
 
-  const handleCapture = async (e: React.MouseEvent) => {
+  const handleCapture = (e: React.MouseEvent) => {
     e.preventDefault();
     trackFb('Contact', { content_name: leadProject || projectName || 'General Interest', content_category: 'whatsapp' });
-    
-    // Capture the lead "silently" in the background
-    try {
-      await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: 'Anonymous (WhatsApp)',
-          phone: phoneNumber,
-          project: leadProject || projectName || 'General Interest',
-          message: leadNote || `Interest initiated from ${variant} button`,
-          source: 'WhatsApp Web'
-        }),
-      });
-    } catch (err) {
-      console.error('Lead capture failed:', err);
-    }
 
-    // Redirect to WhatsApp
+    // Saved in the background. WhatsApp opens straight away: browsers block a new tab that opens
+    // after waiting for the network.
+    fetch('/api/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        name: 'Anonymous (WhatsApp)',
+        phone: phoneNumber,
+        project: leadProject || projectName || 'General Interest',
+        message: leadNote || `Interest initiated from ${variant} button`,
+        source: 'WhatsApp Web'
+      }),
+    }).catch((err) => console.error('Lead capture failed:', err));
+
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
-  const buttonClasses = {
-    floating: "fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex items-center gap-2 bg-[#1da851] hover:bg-[#188a43] text-white px-4 py-3 rounded-lg shadow-md transition-colors duration-200 cursor-pointer border-none",
-    inline: "inline-flex items-center gap-2 bg-[#1da851] hover:bg-[#188a43] text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 cursor-pointer border-none",
-    banner: "flex w-full items-center justify-between gap-4 rounded-xl border border-forest/20 bg-white px-6 py-4 text-left text-[#1da851] transition-colors duration-200 hover:border-forest/50 cursor-pointer",
-    pill: "inline-flex items-center gap-2 bg-[#1da851] hover:bg-[#188a43] text-white px-6 py-3 rounded-lg text-sm font-semibold transition-colors duration-200 cursor-pointer border-none"
-  };
+  const green = 'bg-[#0f7a3d] text-white hover:bg-[#0b6231]';
 
+  if (variant === 'dock') {
+    return (
+      <button type="button" onClick={handleCapture} aria-label="Chat on WhatsApp" className={`grid w-[60px] shrink-0 place-items-center ${green}`}>
+        <WhatsAppIcon size={24} />
+      </button>
+    );
+  }
+
+  // Wide screens only: on phones the same button is in the dock
   if (variant === 'floating') {
     return (
-      <button onClick={handleCapture} className={buttonClasses.floating} aria-label="Chat on WhatsApp">
-        <WhatsAppIcon size={20} />
-        <span className="text-xs md:text-sm font-semibold">Chat with us</span>
+      <button type="button" onClick={handleCapture} aria-label="Chat on WhatsApp" className={`fixed bottom-6 right-6 z-50 hidden h-14 w-14 place-items-center rounded-full shadow-[0_10px_24px_-8px_rgba(18,20,48,0.55)] transition-colors lg:grid ${green}`}>
+        <WhatsAppIcon size={26} />
       </button>
     );
   }
 
-  if (variant === 'inline') {
+  if (variant === 'inline' || variant === 'pill') {
     return (
-      <button onClick={handleCapture} className={buttonClasses.inline}>
-        <WhatsAppIcon size={20} />
-        {showText && "WhatsApp Us"}
+      <button type="button" onClick={handleCapture} className={`btn ${green}`}>
+        <WhatsAppIcon size={19} />
+        {showText && ((variant === 'pill' && title) || 'WhatsApp us')}
       </button>
     );
   }
 
-  if (variant === 'pill') {
-    return (
-      <button onClick={handleCapture} className={buttonClasses.pill}>
-        <WhatsAppIcon size={18} />
-        {showText && (title || "WhatsApp Us")}
-      </button>
-    );
-  }
-
-  // Banner variant — for project pages
+  // Banner: a full-width row
   return (
-    <button onClick={handleCapture} className={buttonClasses.banner}>
-      <div className="text-left">
-        <p className="!text-forest font-heading font-semibold !text-[19px] leading-snug">{title || "Enquire on WhatsApp"}</p>
-        <p className="!text-forest/70 !text-[14px] mt-0.5">Our team responds within 2 hours</p>
-      </div>
-      <WhatsAppIcon size={28} />
+    <button type="button" onClick={handleCapture} className={`flex w-full items-center justify-between gap-6 rounded-[3px] px-6 py-6 text-left transition-colors md:px-8 ${green}`}>
+      <span>
+        <span className="block text-[21px] font-semibold leading-snug md:text-[25px]">{title || 'Enquire on WhatsApp'}</span>
+        <span className="mt-1 block text-[16px] text-white/90">Our team responds within 2 hours</span>
+      </span>
+      <WhatsAppIcon size={34} />
     </button>
   );
 };

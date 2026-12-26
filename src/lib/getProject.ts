@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { getAdminClient } from '@/lib/supabaseAdmin';
 import { projects as staticProjects } from '@/data/projects';
+import { projectImage } from '@/lib/mergeProjects';
 
 /**
  * Loads one project for a detail page. Supabase is the source of truth; if the row is missing
@@ -14,7 +15,7 @@ export const getProject = cache(async (slug: string) => {
     if (data && !error) {
       return {
         ...data,
-        image: data.images?.[0] || '/images/ban a.png',
+        image: projectImage(data.slug, data.images?.[0] || '/images/ban a.png'),
         startingPrice: data.starting_price || 'Contact for details',
         brochure: data.brochure_url || '',
         highlights: data.highlights || [],
@@ -31,6 +32,7 @@ export const getProject = cache(async (slug: string) => {
   if (!s) return null;
   return {
     ...s,
+    image: projectImage(s.slug, s.image),
     id: undefined as number | string | undefined,
     images: [s.image],
     brochure: s.brochure || '',

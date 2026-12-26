@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'sqpnywqcmshkcrogurlw.supabase.co' }
     ],
   },
+  async redirects() {
+    return [
+      // The site is V Grand Infra only; the hospital lives with the other projects.
+      { source: '/group', destination: '/', permanent: false },
+      { source: '/restaurant/:town*', destination: '/', permanent: false },
+      { source: '/hospital/:town*', destination: '/projects/v-grand-healthcare', permanent: true },
+      // the live address of the Tripura page
+      { source: '/projects/tripura', destination: '/projects/v-grand-tripura', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

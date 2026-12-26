@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // hover styles only where there is a real pointer, so they do not stick after a tap
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -8,25 +10,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Earth palette — sampled from the meadow reference photo.
-        forest: { DEFAULT: '#14301c', 800: '#1b3f27', 700: '#24512f' },
-        meadow: { DEFAULT: '#4a8a2a', 400: '#6aa83e', 500: '#4a8a2a', 600: '#3b7122', 700: '#2f5d1e' },
-        sky: { DEFAULT: '#2f6fdc', 50: '#eef4fb', 100: '#dce9f6', 200: '#bcd4ee', 500: '#2f6fdc', 600: '#2459b8' },
-        cream: { DEFAULT: '#f6f3e8', 100: '#faf8f1', 200: '#efe9d6' },
-        petal: '#fbf7ee',
-        bark: '#5b4a35',
+        // Taken from the buildings themselves and the sky behind them. See DESIGN.md.
+        night: { DEFAULT: '#1b1d3a', 900: '#121430', 800: '#262a52', 700: '#363c6e' },
+        haze: { DEFAULT: '#e8eaf4', 50: '#f5f6fb', 200: '#d9dded' },
+        rust: { DEFAULT: '#b1441a', 600: '#933612', 400: '#f39a72', 100: '#f8e2d8' },
+        timber: { DEFAULT: '#c58d4f', 600: '#80531f', 300: '#ecc996' },
+        leaf: { DEFAULT: '#1f7a48', 300: '#8fdcb0', 100: '#dbeee3' },
       },
       fontFamily: {
-        heading: ['var(--font-heading)', 'Georgia', 'serif'],
-        body: ['var(--font-body)', 'Inter', 'sans-serif'],
+        heading: ['var(--font-heading)', 'Arial', 'sans-serif'],
+        body: ['var(--font-body)', 'Arial', 'sans-serif'],
       },
-      borderRadius: {
-        organic: '2rem 0.75rem 2rem 0.75rem',
-      },
-      boxShadow: {
-        soft: '0 10px 40px -12px rgba(20,48,28,0.18)',
-        lift: '0 24px 60px -20px rgba(20,48,28,0.35)',
-      },
+      spacing: { rail: 'var(--rail)', dock: 'var(--dock)' },
     },
   },
   plugins: [],

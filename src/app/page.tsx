@@ -1,19 +1,23 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, MapPin } from 'lucide-react';
-import { getTour } from '@/data/tours';
-import DitherHero from '@/components/home/DitherHero';
-import ProjectCard from '@/components/ProjectCard';
+import Link from 'next/link';
+import { ArrowRight, Plus } from 'lucide-react';
+import EstateHero, { type EstateProject } from '@/components/estate/EstateHero';
+import FlatWalkthrough from '@/components/walkthrough/FlatWalkthrough';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
-import Reveal from '@/components/ui/Reveal';
-import Counter from '@/components/ui/Counter';
+import LouvreImage from '@/components/ui/LouvreImage';
+import { HOSPITAL } from '@/data/hospital';
+import { testimonials } from '@/data/testimonials';
+import { hasWalkthrough } from '@/data/tours';
 import { getAdminClient } from '@/lib/supabaseAdmin';
 import { mergeProjects } from '@/lib/mergeProjects';
 import { renderSafeHtml } from '@/lib/safeHtml';
-import { testimonials } from '@/data/testimonials';
+import { splitPrice } from '@/lib/price';
 import { SITE_WHATSAPP_NUMBER } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+// Served ready-made and refreshed in the background at most once a minute.
+export const revalidate = 60;
+
+export const metadata = { alternates: { canonical: 'https://vgrandgroup.com' } };
 
 const faqs = [
   {
@@ -35,36 +39,63 @@ const faqs = [
 ];
 
 const values = [
-  { title: 'Eco-Friendly Housing', body: 'We focus on building <strong>eco-friendly housing projects in Ongole</strong> with sustainable practices and green spaces.' },
-  { title: 'Trusted Infrastructure', body: 'As a premier <strong>infrastructure company in Ongole</strong>, we ensure our buildings exceed standard engineering norms.' },
-  { title: 'Modern Gated Community', body: 'Each project is a <strong>modern gated community with security in Ongole</strong>, offering peace of mind for families.' },
-  { title: 'EMI & Finance', body: 'We provide <strong>low cost flats in Ongole with EMI options</strong> to make your dream home a reality within your budget.' },
+  { title: 'Eco-friendly housing', body: 'We focus on building <strong>eco-friendly housing projects in Ongole</strong> with sustainable practices and green spaces.' },
+  { title: 'Trusted infrastructure', body: 'As a premier <strong>infrastructure company in Ongole</strong>, we make sure our buildings exceed standard engineering norms.' },
+  { title: 'Modern gated community', body: 'Each project is a <strong>modern gated community with security in Ongole</strong>, offering peace of mind for families.' },
+  { title: 'EMI and finance', body: 'We provide <strong>low cost flats in Ongole with EMI options</strong>, so your dream home can fit your budget.' },
 ];
 
-const nextSteps = [
-  { title: 'EMI calculator', body: 'Work out the monthly instalment.', href: '/emi-calculator' },
-  { title: 'Approvals & RERA', body: 'Registration details for every project.', href: '/approvals' },
-  { title: 'Book a site visit', body: 'Walk the site with our team.', href: '/site-visit' },
+const numbers = [
+  { value: '25+', label: 'years of experience' },
+  { value: '60+', label: 'apartments built' },
+  { value: '3', label: 'projects, all RERA registered' },
+  { value: '2025', label: 'V Grand Infra established' },
 ];
+
+const nextFloors = [
+  { floor: '6', title: 'EMI calculator', body: 'Work out the monthly instalment.', href: '/emi-calculator' },
+  { floor: '5', title: 'Approvals and RERA', body: 'Registration details for every project.', href: '/approvals' },
+  { floor: '7', title: 'Book a site visit', body: 'Walk the site with our team.', href: '/site-visit' },
+];
+
+const STILL: Record<string, string> = {
+  'elite-homes': '/images/model/elite-homes.webp',
+  'v-grand-tripura': '/images/model/tripura.webp',
+  'v-grand-healthcare': '/images/model/healthcare.webp',
+};
 
 export default async function Home() {
   // Fall back to the built-in project data if the database is unreachable or not configured.
   let dbProjects: any[] | null = null;
   try {
-    const supabase = getAdminClient();
-    const { data } = await supabase
-      .from('projects')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const { data } = await getAdminClient().from('projects').select('*').order('created_at', { ascending: false });
     dbProjects = data;
   } catch (err) {
     console.error('Home: could not load projects from Supabase, using static data', err);
   }
 
-  const projects = mergeProjects(dbProjects);
-  // One flagship gets a large feature; the rest sit below as smaller cards.
-  const flagship: any = projects.find((p: any) => p.slug === 'elite-homes') ?? projects[0];
-  const others = projects.filter((p: any) => p.slug !== flagship?.slug).slice(0, 3);
+  // The model has exactly these three buildings; anything else added later is on /projects.
+  const inModel: EstateProject[] = mergeProjects(dbProjects)
+    .filter((p: any) => STILL[p.slug])
+    .map((p: any) => p.slug === 'v-grand-healthcare'
+      ? {
+          slug: p.slug, name: p.name, still: STILL[p.slug],
+          line: `A 150-bed hospital coming up in ${p.location?.includes('Bhagyanagar') ? p.location : 'Bhagyanagar, Ongole'}`,
+          facts: HOSPITAL.facts.filter((f) => f.label !== 'Location' && f.label !== 'Status').concat({ label: 'Emergency care', value: '24×7' }, { label: 'Specialities planned', value: String(HOSPITAL.specialities.length) }),
+          note: "Artist's impression. The final design may differ.",
+        }
+      : {
+          slug: p.slug, name: p.name, still: STILL[p.slug],
+          line: `${p.type} in ${p.location}`,
+          facts: [
+            { label: 'Price', value: splitPrice(p.startingPrice).main },
+            { label: 'Area', value: p.area },
+            { label: 'Handover', value: p.handover },
+            { label: 'Status', value: p.status },
+          ].filter((f) => f.value),
+          note: splitPrice(p.startingPrice).note,
+          walk: hasWalkthrough(p.slug),
+        });
 
   const siteUrl = 'https://vgrandgroup.com';
   const websiteSchema = {
@@ -89,231 +120,133 @@ export default async function Home() {
   };
 
   return (
-    <div className="bg-petal">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
 
-      <DitherHero />
+      <EstateHero projects={inModel} />
 
-      {/* Projects: one flagship feature, the rest smaller */}
+      {/* Walk inside: carries on from the night at the end of the model */}
+      <FlatWalkthrough />
+
+      {/* Who is building */}
       <section className="section">
         <div className="container-x">
-          <Reveal className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="font-heading text-forest">Homes in Koppolu, a hospital in Ongole</h2>
-              <p className="mt-4">
-                Discover our ongoing residential projects in Ongole, featuring 2BHK and 3BHK flats near highway locations with modern amenities and high appreciation potential.
+          <div className="grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
+            <div>
+              <h2>The infrastructure company Prakasam district trusts</h2>
+              <p className="lede mt-8 max-w-[60ch]">
+                V Grand Infra, led by T. Vinod Kumar, has grown into one of the <strong>top real estate developers in Ongole</strong>. Built on 25+ years of cross-industry expertise, we are the preferred choice for families who want <strong>high quality construction in Ongole</strong>.
               </p>
+              <p className="mt-5 max-w-[60ch] text-[18px]">
+                Our mission is to deliver premium <strong>residential projects in Ongole</strong> at honest prices, starting with <strong>Elite Homes</strong>, the first gated community in Koppolu near the NH-16 highway. As <strong>trusted builders in Ongole</strong>, we put structural integrity and long-term value first in every home.
+              </p>
+              <Link href="/about" className="btn btn-dark mt-9">Read our story</Link>
             </div>
-            <Link href="/projects" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-forest underline underline-offset-4 decoration-forest/30 hover:decoration-forest">
-              All projects <ArrowRight size={16} />
-            </Link>
-          </Reveal>
-
-          {flagship && (
-            <Reveal>
-              <article className="card grid overflow-hidden lg:grid-cols-[1.35fr_1fr]">
-                <div className="relative min-h-[280px] lg:min-h-[500px]">
-                  <Image
-                    src={flagship.image}
-                    alt={flagship.name}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex flex-col p-7 md:p-10">
-                  <span className="w-fit rounded-md bg-meadow-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white">
-                    {flagship.status}
-                  </span>
-                  <h3 className="mt-5 font-heading text-[clamp(30px,3.4vw,44px)] text-forest">{flagship.name}</h3>
-                  <p className="mt-2 flex items-center gap-2 text-[14px] !text-forest/70">
-                    <MapPin size={16} className="text-meadow-600" /> {flagship.location}
-                  </p>
-                  <p className="mt-5 line-clamp-4 !text-[15px]">{flagship.description}</p>
-                  <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-forest/15 pt-7 text-[14px] tabular-nums">
-                    {[
-                      ['Type', flagship.type],
-                      ['Area', flagship.area],
-                      ['Handover', flagship.handover],
-                      ['Starting price', flagship.startingPrice],
-                    ]
-                      .filter(([, v]) => !!v)
-                      .map(([k, v]) => {
-                        // "₹76 Lakhs (All Inclusive — …)" → big figure + small qualifier underneath
-                        const [main, ...rest] = String(v).split(' (');
-                        const note = rest.join(' (').replace(/\)$/, '');
-                        const isPrice = k === 'Starting price';
-                        return (
-                          <div key={k}>
-                            <dt className="text-[12px] uppercase tracking-[0.14em] text-forest/70">{k}</dt>
-                            <dd className={`mt-1 font-medium ${isPrice ? 'font-heading text-[22px] text-sky-600' : 'text-forest'}`}>
-                              {isPrice ? main : v}
-                              {isPrice && note && (
-                                <span className="mt-0.5 block font-body text-[12px] font-normal leading-snug text-forest/70">{note}</span>
-                              )}
-                            </dd>
-                          </div>
-                        );
-                      })}
-                  </dl>
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <Link href={`/projects/${flagship.slug}`} className="btn btn-primary">View project</Link>
-                    {getTour(flagship.slug) && (
-                      <Link href={`/projects/${flagship.slug}?tour=open`} className="btn btn-ghost">Walk through the flat</Link>
-                    )}
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          )}
-
-          <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {others.map((project: any, index: number) => (
-              <ProjectCard key={project.slug} project={project} index={index} />
-            ))}
+            <figure className="w-full max-w-[420px] lg:justify-self-end">
+              <LouvreImage src="/images/founder.webp" alt="Vinod Kumar Talasila, founder of V Grand Infra" sizes="(max-width: 1024px) 90vw, 420px" slats={9} className="aspect-[4/5]" />
+              <figcaption className="mt-3 text-[16px]">Vinod Kumar Talasila, founder</figcaption>
+            </figure>
           </div>
-        </div>
-      </section>
-
-      {/* About / founder, with the key numbers underneath */}
-      <section className="section bg-forest text-white">
-        <div className="container-x">
-          <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
-            <Reveal>
-              <p className="eyebrow !text-meadow-400">Trusted Builders in Ongole</p>
-              <h2 className="mt-4 font-heading text-white">Infrastructure company in Prakasam district</h2>
-              <p className="mt-6 !text-white/75 !text-[17px]">
-                V Grand Infra, led by T. Vinod Kumar, has emerged as one of the <strong className="text-white">top real estate developers in Ongole</strong>. With a foundation built on 25+ years of cross-industry expertise, we are the preferred choice for families seeking <strong className="text-white">high quality construction in Ongole</strong>. Our mission is to deliver premium <strong className="text-white">residential projects in Ongole</strong> at honest prices, starting with <strong className="text-white">Elite Homes</strong> — the first gated community in Koppolu near the NH-16 highway. As <strong className="text-white">trusted builders in Ongole</strong>, we prioritize structural integrity and long-term value in every home.
-              </p>
-              <Link href="/about" className="btn btn-light mt-8">
-                Our story <ArrowRight size={16} />
-              </Link>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="mx-auto max-w-md">
-                <Image
-                  src="/images/founder-vinod-kumar.jpg"
-                  alt="Vinod Kumar Talasila, founder of V Grand Infra"
-                  width={1200}
-                  height={1800}
-                  className="aspect-[4/5] w-full rounded-xl object-cover"
-                />
-                <p className="mt-3 text-[13px] !text-white/65">Vinod Kumar Talasila — Founder, V Grand Infra</p>
-              </div>
-            </Reveal>
-          </div>
-
-          <dl className="mt-16 grid grid-cols-2 gap-y-8 border-t border-white/20 pt-10 md:grid-cols-4">
-            {[
-              { n: 25, s: '+', l: 'Years of experience', count: true },
-              { n: 60, s: '+', l: 'Apartments built', count: true },
-              { n: 4, s: '', l: 'Projects, all RERA registered', count: true },
-              { n: 2025, s: '', l: 'V Grand Infra established', count: false },
-            ].map((x) => (
-              <div key={x.l}>
-                <dd className="font-heading text-[clamp(36px,4.4vw,56px)] leading-none tabular-nums text-white">
-                  {x.count ? <Counter to={x.n} suffix={x.s} /> : `${x.n}${x.s}`}
-                </dd>
-                <dt className="mt-2 text-[13px] text-white/65">{x.l}</dt>
+          <dl className="mt-16 border-t border-night md:mt-24">
+            {numbers.map((n) => (
+              <div key={n.label} className="grid grid-cols-[minmax(130px,0.42fr)_1fr] items-baseline gap-6 border-b border-night/25 py-4 md:py-5">
+                <dd className="order-first text-[clamp(34px,4.4vw,64px)] font-semibold leading-none tabular-nums tracking-tight [font-stretch:116%]">{n.value}</dd>
+                <dt className="text-[18px] md:text-[22px]">{n.label}</dt>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      {/* What you get — plain ruled list, no cards or icons */}
-      <section className="section">
-        <div className="container-x">
-          <Reveal className="max-w-2xl">
-            <h2 className="font-heading text-forest">What you get when you buy from V Grand Infra</h2>
-          </Reveal>
-          <div className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
-            {values.map((v, i) => (
-              <Reveal key={v.title} delay={(i % 2) * 0.06}>
-                <div className="border-t border-forest/25 pt-5">
-                  <h3 className="font-heading text-[24px] text-forest">{v.title}</h3>
-                  <p className="mt-3 !text-[16px]">{renderSafeHtml(v.body)}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="mt-20 grid gap-8 border-t border-forest/25 pt-8 md:grid-cols-3">
-            {nextSteps.map((t) => (
-              <Link key={t.title} href={t.href} className="group block">
-                <span className="flex items-center justify-between font-heading text-[22px] text-forest">
-                  {t.title}
-                  <ArrowRight size={20} className="text-meadow-600 transition-transform group-hover:translate-x-1" />
-                </span>
-                <span className="mt-1 block text-[15px] text-forest/70">{t.body}</span>
-              </Link>
+      {/* What you get */}
+      <section className="section bg-haze">
+        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <h2 className="lg:sticky lg:top-16 lg:self-start">What you get when you buy from V Grand Infra</h2>
+          <div>
+            {values.map((v) => (
+              <div key={v.title} className="border-t border-night/40 py-8 first:pt-6 md:py-10">
+                <h3>{v.title}</h3>
+                <p className="mt-3 max-w-[56ch] text-[18px]">{renderSafeHtml(v.body)}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Happy families — appears automatically once real testimonials are added to src/data/testimonials.ts */}
+      {/* Appears automatically once real testimonials are added to src/data/testimonials.ts */}
       {testimonials.length > 0 && (
-        <section className="section border-t border-forest/15">
+        <section className="section">
           <div className="container-x">
-            <Reveal className="max-w-2xl">
-              <h2 className="font-heading text-forest">In their own words</h2>
-            </Reveal>
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {testimonials.map((t, i) => (
-                <Reveal key={t.name} delay={i * 0.07}>
-                  <figure className="card h-full p-7">
-                    <blockquote className="font-heading text-[20px] leading-snug text-forest">“{t.quote}”</blockquote>
-                    <figcaption className="mt-5 text-[14px] text-forest/70">
-                      <strong className="text-forest">{t.name}</strong> · {t.role ?? t.project}
-                    </figcaption>
-                  </figure>
-                </Reveal>
+            <h2>In their own words</h2>
+            <div className="mt-12 grid gap-x-14 gap-y-12 md:grid-cols-2">
+              {testimonials.map((t) => (
+                <figure key={t.name}>
+                  <blockquote className="text-[24px] font-medium leading-snug">“{t.quote}”</blockquote>
+                  <figcaption className="mt-4 text-[16px]"><strong>{t.name}</strong>, {t.role ?? t.project}</figcaption>
+                </figure>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* FAQ */}
-      <section className="section border-t border-forest/15">
-        <div className="mx-auto max-w-[900px]">
-          <Reveal>
-            <h2 className="font-heading text-forest">Ongole real estate: your questions answered</h2>
-          </Reveal>
-          <div className="mt-10 divide-y divide-forest/15 border-y border-forest/15">
+      {/* The other floors people usually want next */}
+      <section className="section">
+        <div className="container-x">
+          <h2 className="max-w-[18ch]">Take the lift to</h2>
+          <ul className="mt-10 border-t border-night">
+            {nextFloors.map((t) => (
+              <li key={t.href} className="border-b border-night/25">
+                <Link href={t.href} className="group flex items-center gap-5 py-6 md:gap-8 md:py-8">
+                  <span aria-hidden className="floor h-14 w-14 text-[24px] transition-colors group-hover:border-rust group-hover:bg-rust group-hover:text-white md:h-[72px] md:w-[72px] md:text-[32px]">{t.floor}</span>
+                  <span className="grid flex-1 gap-1 md:grid-cols-[1fr_1fr] md:items-baseline md:gap-8">
+                    <span className="text-[22px] font-semibold leading-tight [font-stretch:112%] md:text-[34px]">{t.title}</span>
+                    <span className="text-[17px] md:text-[18px]">{t.body}</span>
+                  </span>
+                  <ArrowRight aria-hidden size={26} className="shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section bg-haze">
+        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <h2 className="lg:sticky lg:top-16 lg:self-start">Ongole real estate, your questions answered</h2>
+          <div className="border-t border-night/40">
             {faqs.map((f) => (
-              <details key={f.q} className="group py-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-heading text-[20px] text-forest">
+              <details key={f.q} className="group border-b border-night/25">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-[20px] font-semibold leading-snug transition-colors hover:text-rust md:text-[22px] [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span className="text-[28px] font-light leading-none text-meadow-600 transition-transform group-open:rotate-45">+</span>
+                  <Plus aria-hidden size={24} className="mt-0.5 shrink-0 transition-transform duration-300 group-open:rotate-45" />
                 </summary>
-                <p className="mt-4 !text-[15px]">{renderSafeHtml(f.a)}</p>
+                <p className="max-w-[62ch] pb-7 text-[18px]">{renderSafeHtml(f.a)}</p>
               </details>
             ))}
-          </div>
-          <div className="mt-10">
-            <WhatsAppButton variant="banner" phoneNumber={SITE_WHATSAPP_NUMBER} title="Invest in the best real estate company in Ongole today!" />
+            <div className="mt-10">
+              <WhatsAppButton variant="banner" phoneNumber={SITE_WHATSAPP_NUMBER} title="Ask us anything about buying in Ongole" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Closing call to action */}
-      <section className="border-t border-forest/15 bg-cream px-5 py-20 md:px-8 md:py-24">
-        <div className="container-x grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
-          <div>
-            <h2 className="font-heading text-forest">Visit Elite Homes in Koppolu</h2>
-            <p className="mt-4 max-w-xl">
-              Looking for <strong>flats in Ongole for sale</strong>? Explore our <strong>new housing projects in Ongole 2026</strong> and secure your investment in the <strong>best infrastructure projects in Ongole</strong>.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 md:justify-end">
+      {/* Closing */}
+      <section className="on-night relative isolate overflow-hidden bg-night text-white">
+        <Image src="/images/elite-homes.webp" alt="Elite Homes, Koppolu, at dusk" fill sizes="100vw" className="-z-10 object-cover object-[50%_35%]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(18,20,48,0.94)_0%,rgba(18,20,48,0.72)_38%,rgba(18,20,48,0)_78%)]" />
+        <div className="container-x flex min-h-[min(860px,92svh)] flex-col justify-end pb-16 pt-[46vh] md:pb-20">
+          <h2 className="max-w-[14ch] !text-[clamp(36px,5.4vw,80px)]">Visit Elite Homes in Koppolu</h2>
+          <p className="lede mt-5 max-w-[58ch]">
+            Looking for <strong>flats in Ongole for sale</strong>? See our <strong>new housing projects in Ongole 2026</strong> and secure your investment in the <strong>best infrastructure projects in Ongole</strong>.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/site-visit" className="btn btn-primary">Book a site visit</Link>
-            <WhatsAppButton variant="pill" phoneNumber={SITE_WHATSAPP_NUMBER} showText={true} />
+            <WhatsAppButton variant="pill" phoneNumber={SITE_WHATSAPP_NUMBER} />
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

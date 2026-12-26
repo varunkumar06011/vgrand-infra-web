@@ -1,119 +1,111 @@
-import Image from 'next/image';
-import { Gem, Eye, Timer, HeartHandshake } from 'lucide-react';
+import Link from 'next/link';
 import PageHero from '@/components/ui/PageHero';
-import Reveal from '@/components/ui/Reveal';
-import Counter from '@/components/ui/Counter';
+import LouvreImage from '@/components/ui/LouvreImage';
 
 export const metadata = {
   title: 'About Us | V Grand Infra | Trusted Builder in Ongole',
-  description: 'V Grand Infra — trusted real estate developer in Ongole since 2025. Founded by Vinod Kumar Talasila. Building quality homes for every family in Andhra Pradesh.',
+  description: 'V Grand Infra, trusted real estate developer in Ongole since 2025. Founded by Vinod Kumar Talasila. Building quality homes for every family in Andhra Pradesh.',
   keywords: 'best builder ongole, trusted real estate ongole, v grand infra about, vinod kumar talasila, construction company ongole andhra pradesh',
   alternates: { canonical: 'https://vgrandgroup.com/about' },
 };
 
+const life = [
+  { when: 'Age 15', what: 'T. Vinod Kumar was raised in a humble, lower middle-class family by his parents, Sri Talasila Satyanarayana and Smt. Jayasree. He began working beside his father at 15, learning what effort, integrity and sacrifice really mean before he ever entered a classroom.' },
+  { when: '2007', what: 'He completed his Electrical Engineering and went on to gain international exposure in New Zealand.' },
+  { when: '2010', what: 'Back in India, under the guidance of his mentor Sri Chirumamilla Rambabu garu, he built a strong reputation in the granite mining industry for precision, reliability and zero compromise on quality.' },
+  { when: '2016', what: 'He brought the same dedication to hospitality with V Grand Family Restaurant in Ongole, now one of the city’s most trusted dining names.' },
+  { when: '2025', what: 'V Grand Infra was born out of a deeply personal emotion.' },
+];
+
 const values = [
-  { icon: Gem, title: 'Uncompromised Quality', body: "We understand that a home protects your family's future. By sourcing proven, premium materials and maintaining strict engineering checks at every stage, we build structures meant to safely endure for generations." },
-  { icon: Eye, title: 'Absolute Transparency', body: 'Your trust is our greatest asset. From straightforward, fixed pricing to clear legal documentation and honest construction updates, we ensure you are fully informed at every single step — with zero hidden surprises.' },
-  { icon: Timer, title: 'Punctual Delivery', body: 'We deeply respect the value of your time and the financial planning behind your investment. For us, delivering your keys on schedule is not just a commercial deadline; it is a sacred commitment we work hard to keep.' },
-  { icon: HeartHandshake, title: 'A Humble Approach', body: 'We never forget that we are building spaces for real people, not just executing blueprints. Every decision we make is guided by a sincere desire to make the home-buying journey simple, respectful, and deeply rewarding for your family.' },
+  { title: 'Uncompromised quality', body: "A home protects your family's future. By sourcing proven, premium materials and keeping strict engineering checks at every stage, we build structures meant to stand safely for generations." },
+  { title: 'Absolute transparency', body: 'Your trust is our greatest asset. With straightforward, fixed pricing, clear legal documents and honest construction updates, you are fully informed at every step, with zero hidden surprises.' },
+  { title: 'Punctual delivery', body: 'We respect your time and the financial planning behind your investment. Handing over your keys on schedule is not just a commercial deadline; it is a sacred commitment we work hard to keep.' },
+  { title: 'A humble approach', body: 'We never forget that we are building for real people, not just executing blueprints. Every decision is guided by a sincere wish to make buying your home simple, respectful and deeply rewarding.' },
+];
+
+const numbers = [
+  { value: '60+', label: 'apartments built' },
+  { value: '3', label: 'projects, all RERA registered' },
+  { value: '25+', label: 'years of experience' },
+  { value: '2025', label: 'established' },
 ];
 
 export default function AboutPage() {
   return (
     <>
-      <PageHero
-        title="A foundation built on trust. A home built for life."
-      >
-        <div className="mt-8 grid max-w-[680px] gap-4">
-          <p className="!text-[18px] !text-forest/75">For most of us, a home is the biggest dream we will ever work for. It holds our savings, our sacrifices, and our hopes for the future. At V Grand Infra, we do not just see brick and mortar; we see the trust you place in our hands.</p>
-          <p className="!text-[18px] !text-forest/75">We were founded on a simple, unchanging truth: quality construction, honest pricing, and transparent timelines should never be a luxury you have to beg for. They are your right. From the foundation steel to the final coat of paint, we build with the kind of integrity that ensures your family stays safe, proud, and secure for generations.</p>
+      <PageHero title="A foundation built on trust. A home built for life.">
+        <div className="mt-7 grid max-w-[62ch] gap-4 text-[18px] md:text-[20px]">
+          <p>For most of us, a home is the biggest dream we will ever work for. It holds our savings, our sacrifices and our hopes for the future. At V Grand Infra, we do not just see brick and mortar; we see the trust you place in our hands.</p>
+          <p>We were founded on a simple, unchanging truth: quality construction, honest pricing and transparent timelines should never be a luxury you have to beg for. They are your right. From the foundation steel to the final coat of paint, we build with the integrity that keeps your family safe, proud and secure for generations.</p>
         </div>
       </PageHero>
 
-      {/* Story */}
-      <section className="section !pt-10">
-        <div className="container-x grid items-start gap-14 lg:grid-cols-[1.15fr_0.85fr]">
-          <Reveal>
-            <h2 className="font-heading text-forest">Legacy of quality and trust</h2>
-            <div className="mt-6 grid gap-5 !text-[17px]">
-              <p className="!text-[17px]">T. Vinod Kumar was raised in a humble, lower middle-class family by his parents Sri Talasila Satyanarayana and Smt. Jayasree. He began working at the age of 15 alongside his father, learning the real meaning of effort, integrity, and sacrifice before he ever entered a classroom.</p>
-              <p className="!text-[17px]">After completing his Electrical Engineering in 2007, he gained international exposure in New Zealand before returning to India in 2010. Under the guidance of his mentor Sri Chirumamilla Rambabu garu, he built a strong reputation in the granite mining industry for precision, reliability, and zero compromise on quality. In 2016, he brought that same dedication to the hospitality sector by launching V Grand Family Restaurant in Ongole, now one of the city’s most trusted dining names.</p>
-            </div>
-
-            <h3 className="mt-12 font-heading text-forest">From living the struggle to building the dream</h3>
-            <p className="mt-5 !text-[17px]">V Grand Infra was born in 2025 out of a deeply personal emotion. Vinod has lived the struggles of middle-class families: paying rent, compromising on cramped living spaces, and silently dreaming of a permanent roof for his family. Because he has walked in those exact shoes, V Grand Infra operates differently. We do not see construction as just a business of brick and cement. For us, it is a sacred responsibility. Our mission is simple: to build safe, rock-solid homes that common families can genuinely afford, be immensely proud of, and safely pass down to the next generation.</p>
-
-            <blockquote className="mt-10 rounded-xl bg-forest p-8 text-white">
-              <p className="font-heading text-[clamp(20px,2.4vw,26px)] leading-snug !text-white">
-                "I know what it takes for a family to save up for a home. Every project we build carries my family’s name and my personal word. We promise you quality you can see with your eyes, honesty you can feel in our pricing, and the secure home your family truly deserves."
-              </p>
-              <footer className="mt-5 text-[13px] font-semibold uppercase tracking-[0.16em] text-meadow-400">— T. Vinod Kumar, Founder — V Grand Infra</footer>
-            </blockquote>
-          </Reveal>
-
-          <Reveal delay={0.1} className="lg:sticky lg:top-[120px]">
-            <div className="relative mx-auto max-w-md">
-              <Image
-                src="/images/founder-vinod-kumar.jpg"
-                alt="Vinod Kumar Talasila, founder of V Grand Infra"
-                width={1200}
-                height={1800}
-                className="relative aspect-[4/5] w-full rounded-xl object-cover"
-              />
-              <p className="mt-4 text-center text-[13px] !text-forest/70">Vinod Kumar Talasila — Founder, V Grand Infra</p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="relative bg-sky-50 px-5 py-16 md:px-8 md:py-20 dither-bg">
-        <div className="container-x grid grid-cols-2 gap-8 md:grid-cols-4">
-          {[
-            { n: 60, s: '+', l: 'Apartments built', count: true },
-            { n: 4, s: '', l: 'Projects, all RERA registered', count: true },
-            { n: 25, s: '+', l: 'Years experience', count: true },
-            { n: 2025, s: '', l: 'Established', count: false },
-          ].map((s) => (
-            <Reveal key={s.l} className="text-center">
-              <p className="font-heading text-[clamp(40px,6vw,64px)] leading-none tabular-nums !text-forest">
-                {s.count ? <Counter to={s.n} suffix={s.s} /> : `${s.n}${s.s}`}
-              </p>
-              <p className="mt-3 text-[13px] uppercase tracking-[0.16em] !text-forest/70">{s.l}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="section">
-        <div className="container-x">
-          <Reveal className="max-w-2xl">
-            <h2 className="font-heading text-forest">Our values</h2>
-          </Reveal>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            {values.map((v, i) => (
-              <Reveal key={v.title} delay={(i % 2) * 0.07}>
-                <div className="card flex h-full gap-5 p-7">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-meadow/12 text-meadow-600"><v.icon size={24} /></span>
-                  <div>
-                    <h3 className="font-heading text-[22px] text-forest">{v.title}</h3>
-                    <p className="mt-3 !text-[15px]">{v.body}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+      <section className="pb-20 pt-6 md:pb-32">
+        <div className="container-x grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <figure className="w-full max-w-[440px] lg:sticky lg:top-12 lg:self-start">
+            <LouvreImage src="/images/founder.webp" alt="Vinod Kumar Talasila, founder of V Grand Infra" sizes="(max-width: 1024px) 90vw, 440px" slats={9} className="aspect-[4/5]" />
+            <figcaption className="mt-3">Vinod Kumar Talasila, founder</figcaption>
+          </figure>
+          <div>
+            <h2>A legacy of quality and trust</h2>
+            <ol className="mt-10 border-t border-night">
+              {life.map((l) => (
+                <li key={l.when} className="grid gap-x-8 gap-y-1 border-b border-night/25 py-6 sm:grid-cols-[120px_1fr]">
+                  <span className="text-[24px] font-semibold leading-tight tabular-nums [font-stretch:112%]">{l.when}</span>
+                  <p className="max-w-[56ch] text-[18px]">{l.what}</p>
+                </li>
+              ))}
+            </ol>
+            <h3 className="mt-14 !text-[clamp(26px,2.6vw,38px)]">From living the struggle to building the dream</h3>
+            <p className="mt-5 max-w-[62ch] text-[18px]">Vinod has lived the struggles of middle-class families: paying rent, compromising on cramped living spaces, and silently dreaming of a permanent roof for his family. Because he has walked in those exact shoes, V Grand Infra works differently. We do not see construction as just a business of brick and cement. For us, it is a sacred responsibility.</p>
+            <p className="mt-4 max-w-[62ch] text-[18px]">Our mission is simple: to build safe, rock-solid homes that ordinary families can genuinely afford, be immensely proud of, and safely pass down to the next generation.</p>
           </div>
         </div>
       </section>
 
-      {/* Businesses */}
-      <section className="section bg-forest relative overflow-hidden">
-        <Reveal className="container-x relative max-w-[900px]">
-          <p className="eyebrow !text-meadow-400">Our businesses &amp; experience</p>
-          <h2 className="mt-4 font-heading text-white">Twenty-five years of earned trust</h2>
-          <p className="mt-6 !text-[18px] !leading-[1.9] !text-white/80">For the past 25 years, our journey across different business fields has been shaped by the invaluable trust of the people. Whether managing large-scale operations in granite mining or welcoming families to the V Grand Family Restaurant in Ongole and Kandukur, we have learned that long-term success only comes from absolute honesty. V Grand Infra is the natural extension of this 25-year legacy. We bring the same grounded values, strict quality controls, and humble dedication to the real estate sector, ensuring your hard-earned investment is entirely safe with us.</p>
-        </Reveal>
+      <section className="section on-night bg-night text-white">
+        <figure className="container-x">
+          <blockquote className="max-w-[28ch] text-[clamp(27px,3.9vw,56px)] font-semibold leading-[1.12] tracking-tight [font-stretch:108%]">
+            “I know what it takes for a family to save up for a home. Every project we build carries my family’s name and my personal word.”
+          </blockquote>
+          <p className="lede mt-8 max-w-[56ch]">We promise you quality you can see with your eyes, honesty you can feel in our pricing, and the secure home your family truly deserves.</p>
+          <figcaption className="mt-6 text-[18px] text-timber-300">T. Vinod Kumar, founder, V Grand Infra</figcaption>
+        </figure>
+      </section>
+
+      <section className="section">
+        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <h2 className="lg:sticky lg:top-12 lg:self-start">What we hold ourselves to</h2>
+          <dl>
+            {values.map((v) => (
+              <div key={v.title} className="border-t border-night/40 py-7 md:py-9">
+                <dt className="text-[23px] font-semibold leading-tight md:text-[28px]">{v.title}</dt>
+                <dd className="mt-3 max-w-[58ch] text-[18px]">{v.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="section bg-haze">
+        <div className="container-x">
+          <h2 className="max-w-[16ch]">Twenty-five years of earned trust</h2>
+          <p className="lede mt-7 max-w-[64ch]">For the past 25 years, our journey across different fields has been shaped by the trust of the people. Whether managing large-scale granite mining or welcoming families to the V Grand Family Restaurant in Ongole and Kandukur, we have learned that long-term success only comes from absolute honesty.</p>
+          <p className="mt-4 max-w-[64ch] text-[18px]">V Grand Infra is the natural extension of this 25-year legacy. We bring the same grounded values, strict quality controls and humble dedication to real estate, so your hard-earned investment is entirely safe with us.</p>
+          <dl className="mt-14 border-t border-night">
+            {numbers.map((n) => (
+              <div key={n.label} className="grid grid-cols-[minmax(130px,0.42fr)_1fr] items-baseline gap-6 border-b border-night/25 py-4 md:py-5">
+                <dd className="order-first text-[clamp(34px,4.4vw,64px)] font-semibold leading-none tabular-nums tracking-tight [font-stretch:116%]">{n.value}</dd>
+                <dt className="text-[18px] md:text-[22px]">{n.label}</dt>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-12 flex flex-wrap gap-3">
+            <Link href="/projects" className="btn btn-primary">See the projects</Link>
+            <Link href="/site-visit" className="btn btn-ghost">Book a site visit</Link>
+          </div>
+        </div>
       </section>
     </>
   );
