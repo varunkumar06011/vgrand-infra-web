@@ -8,6 +8,7 @@ import {
   Users,
   Building2,
   Package,
+  Images,
   LogOut,
   ShieldCheck,
   Menu,
@@ -28,6 +29,7 @@ const navItems = [
   { name: 'Leads', href: '/admin/leads', icon: Users },
   { name: 'Projects', href: '/admin/projects', icon: Building2 },
   { name: 'Materials', href: '/admin/materials', icon: Package },
+  { name: 'Flat photos', href: '/admin/flat-photos', icon: Images },
 ];
 
 export default function AdminLayout({ children, title }: AdminLayoutProps) {

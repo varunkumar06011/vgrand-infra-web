@@ -9,6 +9,8 @@ import FbViewContent from '@/components/FbViewContent';
 import ProjectTour from '@/components/tour/ProjectTour';
 import ScrollFlatHero from '@/components/home/ScrollFlatHero';
 import { getFlatTour } from '@/data/flatTours';
+import FlatPhotos from '@/components/project/FlatPhotos';
+import { getFlatPhotos } from '@/lib/flatPhotos';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -30,6 +32,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { data: project, error } = await supabase.from('projects').select('*').eq('slug', slug).single()
   
   if (!project || error) return notFound()
+
+  const flatPhotos = await getFlatPhotos(slug)
 
   // Static local construction update images (already in /public/images)
   // Mapped by slug keyword — no database needed for these
@@ -231,6 +235,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           projectId={project.id}
           initialImages={constructionImages || []}
         />
+
+        {flatPhotos.length > 0 && (
+          <section id="flat-photos" style={{ marginBottom: 48 }}>
+            <h2 style={{ fontFamily: 'Georgia, serif', color: '#1a1a1a', fontSize: 28, marginBottom: 24, fontWeight: 700 }}>Flat photos</h2>
+            <FlatPhotos photos={flatPhotos} projectName={project.name} />
+          </section>
+        )}
 
         {/* Location */}
         <h2 style={{ fontFamily: 'Georgia, serif', color: '#1a1a1a', fontSize: 28, marginBottom: 24, fontWeight: 700 }}>Location</h2>
