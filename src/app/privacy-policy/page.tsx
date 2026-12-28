@@ -101,6 +101,7 @@ const sections: { title: string; content: ReactNode }[] = [
           <li>Track ad performance and remarketing campaigns</li>
           <li>Remember which website or advertisement you first came from, so we know which of our ads work</li>
           <li>Count which pages you visit and which buttons you tap (for example Call, WhatsApp or Directions), without recording what you type</li>
+          <li>Measure how long each page stays open and how far down you scroll, and whether you use a phone or a computer, so we can see which pages help visitors. This page-level data is saved without your name or phone number</li>
         </ul>
         <p>
           If you tick &ldquo;I agree to be contacted&rdquo; and choose to enter your mobile number when you first visit, we save that

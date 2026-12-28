@@ -40,7 +40,7 @@ export default function ConstructionUpdateSlideshow({ projectId, initialImages }
   if (!images.length) return null;
 
   return (
-    <section className="border-t border-night py-12 md:py-20">
+    <section id="updates" className="border-t border-night py-12 md:py-20">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
         <h2 className="!text-[clamp(28px,2.9vw,42px)]">On site now</h2>
         <Link href="/construction-updates" className="link text-[17px]">See daily updates</Link>

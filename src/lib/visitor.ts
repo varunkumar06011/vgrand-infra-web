@@ -87,6 +87,8 @@ export type TrackEvent = {
   event: string;
   label?: string;
   href?: string;
+  /** page the event belongs to, when it is not the page the visitor is on now (an exit sent after navigation) */
+  page?: string;
 };
 
 declare global {
@@ -95,13 +97,13 @@ declare global {
   }
 }
 
-export function track({ event, label, href }: TrackEvent): void {
+export function track({ event, label, href, page }: TrackEvent): void {
   try {
     const body = JSON.stringify({
       event,
       label: label?.slice(0, 120),
       href: href?.slice(0, 300),
-      page: window.location.pathname.slice(0, 200),
+      page: (page ?? window.location.pathname).slice(0, 200),
       session: sessionId(),
     });
     const sent = navigator.sendBeacon?.('/api/track', new Blob([body], { type: 'application/json' }));

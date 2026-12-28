@@ -122,3 +122,6 @@ svg.lucide { stroke-width: 1.75; }
 @media (prefers-reduced-motion: reduce) {
   .tour-drift, .anim-nudge { animation: none; }
 }
+
+/* Project page sections stop below the sticky section bar when jumped to */
+main section[id] { scroll-margin-top: 3.5rem; }
