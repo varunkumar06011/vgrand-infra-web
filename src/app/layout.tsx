@@ -106,6 +106,7 @@ export const metadata = {
 
 import VisitTracker from '@/components/VisitTracker';
 import ClickTracker from '@/components/ClickTracker';
+import PageTracker from '@/components/PageTracker';
 import ConsentPopup from '@/components/ConsentPopup';
 import FbClickTracker from '@/components/FbClickTracker';
 import Script from 'next/script';
@@ -126,6 +127,7 @@ export default function RootLayout({
       <PublicOnly>
         <FbClickTracker />
         <ClickTracker />
+        <PageTracker />
         <ConsentPopup />
         <LiftMenu />
       </PublicOnly>

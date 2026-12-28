@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import PageHero from '@/components/ui/PageHero';
 import ProjectList from '@/components/ProjectList';
+import ProjectCompare from '@/components/project/ProjectCompare';
 import { getAdminClient } from '@/lib/supabaseAdmin';
 import { mergeProjects } from '@/lib/mergeProjects';
 
@@ -36,6 +37,8 @@ export default async function ProjectsPage() {
       <section className="pb-24 pt-2 md:pb-36">
         <div className="container-x"><ProjectList projects={mergeProjects(rows)} /></div>
       </section>
+
+      <ProjectCompare projects={mergeProjects(rows)} />
 
       <section className="section on-night bg-night text-white">
         <div className="container-x">

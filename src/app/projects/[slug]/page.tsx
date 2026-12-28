@@ -10,6 +10,15 @@ import HospitalDetails from '@/components/HospitalDetails';
 import ProjectTour from '@/components/tour/ProjectTour';
 import ScrollFlatHero from '@/components/home/ScrollFlatHero';
 import LouvreImage from '@/components/ui/LouvreImage';
+import FlatPhotos from '@/components/project/FlatPhotos';
+import { getFlatPhotos } from '@/lib/flatPhotos';
+import FloorPlans from '@/components/project/FloorPlans';
+import ProjectFaq from '@/components/project/ProjectFaq';
+import SectionNav from '@/components/project/SectionNav';
+import QuickEmi from '@/components/project/QuickEmi';
+import OtherProjects from '@/components/project/OtherProjects';
+import { PROJECT_FAQS } from '@/data/projectFaqs';
+import { mergeProjects } from '@/lib/mergeProjects';
 import { getFlatTour } from '@/data/flatTours';
 import { getProject } from '@/lib/getProject';
 import { splitPrice } from '@/lib/price';
@@ -87,11 +96,28 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     accommodationCategory: project.type,
   };
 
+  const flatPhotos = await getFlatPhotos(slug);
   const flatTour = getFlatTour(slug);
   const inKoppolu = /koppolu/i.test(project.location || '');
   const hasRera = !!project.rera && !/to be added|applied/i.test(project.rera);
 
   const isHospital = slug === 'v-grand-healthcare';
+  const faqs = PROJECT_FAQS[slug] ?? [];
+  const navItems = [
+    { id: 'details', label: isHospital ? 'Overview' : 'Price' },
+    { id: 'walkthrough', label: '3D tour' },
+    { id: 'floor-plan', label: 'Floor plan' },
+    { id: 'emi', label: 'EMI' },
+    { id: 'amenities', label: 'Amenities' },
+    { id: 'specs', label: 'Specifications' },
+    { id: 'updates', label: 'Site updates' },
+    { id: 'flat-photos', label: 'Flat photos' },
+    { id: 'location', label: 'Location' },
+    { id: 'faq', label: 'FAQ' },
+  ];
+  const navSummary = isHospital ? undefined : [splitPrice(project.startingPrice).main, project.handover && !/coming soon|to be announced/i.test(project.handover) ? `Handover ${project.handover}` : ''].filter(Boolean).join('  ·  ');
+  const priceLakhs = parseFloat(String(project.startingPrice).match(/₹\s*([\d.]+)\s*lakh/i)?.[1] ?? '');
+  const others = mergeProjects(null).filter((p: any) => p.slug !== slug && p.slug !== 'v-grand-gateway');
   const price = splitPrice(project.startingPrice);
   const unknown = /coming soon|to be announced|contact for/i;
   const facts = [
@@ -126,6 +152,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateSchema).replace(/</g, '\\u003c') }} />
 
       {flatTour ? <ScrollFlatHero tour={flatTour} projectName={project.name} fallback={staticHero} /> : staticHero}
+
+      <SectionNav items={navItems} summary={navSummary} />
 
       {/* price and facts */}
       <section id="details" className="bg-haze">
@@ -173,7 +201,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         {project.highlights.length > 0 && !isHospital && (
-          <section className={band}>
+          <section id="highlights" className={band}>
             <h2 className={heading}>Key highlights</h2>
             <ul className="-mt-2">
               {project.highlights.map((h: string) => <li key={h} className="border-b border-night/20 py-3.5 text-[19px] last:border-0">{h}</li>)}
@@ -181,8 +209,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </section>
         )}
 
+        {slug === 'elite-homes' && (
+          <section id="floor-plan" className={band}>
+            <h2 className={heading}>Floor plan</h2>
+            <FloorPlans />
+          </section>
+        )}
+
+        {!isHospital && priceLakhs > 0 && (
+          <section id="emi" className={band}>
+            <h2 className={heading}>Monthly instalment</h2>
+            <QuickEmi priceLakhs={priceLakhs} name={project.name} />
+          </section>
+        )}
+
         {project.amenities.length > 0 && (
-          <section className={band}>
+          <section id="amenities" className={band}>
             <h2 className={heading}>Amenities</h2>
             <ul className="-mt-2 grid gap-x-10 text-[21px] font-semibold leading-tight [font-stretch:108%] sm:grid-cols-2 md:text-[25px]">
               {project.amenities.map((a: string) => <li key={a} className="border-b border-night/20 py-4">{a}</li>)}
@@ -191,7 +233,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         {Object.keys(project.specs).length > 0 && (
-          <section className={band}>
+          <section id="specs" className={band}>
             <h2 className={heading}>Specifications and materials</h2>
             <dl className="-mt-2">
               {Object.entries(project.specs).map(([key, val]) => (
@@ -208,18 +250,47 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <ConstructionUpdateSlideshow projectId={project.id ?? 0} initialImages={constructionImages} />
         )}
 
+        {flatPhotos.length > 0 && (
+          <section id="flat-photos" className={band}>
+            <h2 className={heading}>Flat photos</h2>
+            <FlatPhotos photos={flatPhotos} projectName={project.name} />
+          </section>
+        )}
+
         {inKoppolu && (
-          <section className={band}>
+          <section id="location" className={band}>
             <h2 className={heading}>Location</h2>
             <iframe
               title={`${project.name} location map`}
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3841.123!2d80.0537!3d15.5135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a4b23456789abcd%3A0x0!2zS29wcG9sdSwgT25nb2xl!5e0!3m2!1sen!2sin!4v1"
+              src="https://www.google.com/maps?q=Koppolu,+Ongole,+Andhra+Pradesh&output=embed"
               className="block h-[420px] w-full border-0 bg-haze-200"
               allowFullScreen
               loading="lazy"
             />
+            <p className="mt-3 text-[16px] md:col-start-2">
+              Shows the Koppolu area.{' '}
+              <a className="link" href="https://www.google.com/maps/search/?api=1&query=Koppolu,+Ongole,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+            </p>
           </section>
         )}
+
+        <section id="more" className={band}>
+          <h2 className={heading}>More from V Grand Infra</h2>
+          <OtherProjects projects={others} />
+        </section>
+
+        {faqs.length > 0 && (
+          <section id="faq" className={band}>
+            <h2 className={heading}>Questions about {project.name}</h2>
+            <ProjectFaq faqs={faqs} name={project.name} />
+          </section>
+        )}
+
+        <p className="mb-12 max-w-[78ch] text-[14px] leading-relaxed text-night/70">
+          {isHospital ? 'Images are artist\'s impressions. The final design may differ. ' : 'Images are for illustration. Furniture, finishes and landscaping shown may differ from what is provided. '}
+          Specifications and terms are as per the final agreement for sale.
+          {hasRera && <> RERA registration number: {project.rera}. Check it on your state RERA website before you buy.</>}
+        </p>
 
         <WhatsAppButton variant="banner" projectName={project.name} phoneNumber={SITE_WHATSAPP_NUMBER} title={isHospital ? `Want an update when ${project.name} opens? Message us` : undefined} message={undefined} />
       </div>

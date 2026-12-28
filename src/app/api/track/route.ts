@@ -36,6 +36,8 @@ export async function POST(request: NextRequest) {
     if (!EVENT.test(event)) return NextResponse.json({ success: false }, { status: 400 });
 
     const ua = request.headers.get('user-agent') || '';
+    // search-engine and monitoring bots are not visitors; keep them out of the numbers
+    if (/bot|crawl|spider|slurp|headless|lighthouse|uptime|preview/i.test(ua)) return new NextResponse(null, { status: 204 });
     const src = sourceFromRequest(request);
 
     const { error } = await getAdminClient()
