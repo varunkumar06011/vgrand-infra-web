@@ -67,7 +67,7 @@ const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
 
   if (variant === 'dock') {
     return (
-      <button type="button" onClick={handleCapture} aria-label="Chat on WhatsApp" className={`grid w-[60px] shrink-0 place-items-center ${green}`}>
+      <button type="button" onClick={handleCapture} aria-label="Chat on WhatsApp" className={`grid w-[52px] shrink-0 place-items-center ${green}`}>
         <WhatsAppIcon size={24} />
       </button>
     );

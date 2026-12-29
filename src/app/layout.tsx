@@ -27,6 +27,7 @@ const anekTelugu = Anek_Telugu({
 })
 
 export const metadata = {
+  metadataBase: new URL('https://vgrandgroup.com'),
   title: 'V Grand Infra | Apartments & Flats in Ongole, Andhra Pradesh',
   description: 'Premium 2 & 3 BHK gated community flats in Ongole & Koppolu, AP. RERA registered, adjacent to NH-16. Homes from ₹29 Lakhs by V Grand Infra.',
   keywords: [
@@ -106,6 +107,7 @@ export const metadata = {
 
 import VisitTracker from '@/components/VisitTracker';
 import ClickTracker from '@/components/ClickTracker';
+import BackToTop from '@/components/BackToTop';
 import PageTracker from '@/components/PageTracker';
 import ConsentPopup from '@/components/ConsentPopup';
 import FbClickTracker from '@/components/FbClickTracker';
@@ -130,6 +132,7 @@ export default function RootLayout({
         <PageTracker />
         <ConsentPopup />
         <LiftMenu />
+        <BackToTop />
       </PublicOnly>
       <SmoothScroll>
         <PageFrame>

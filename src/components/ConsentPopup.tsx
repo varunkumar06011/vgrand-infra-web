@@ -86,7 +86,7 @@ export default function ConsentPopup() {
             <Link href="/terms-and-conditions" className="link">Terms &amp; Conditions</Link>{' '}and{' '}
             <Link href="/privacy-policy" className="link">Privacy Policy</Link>.
           </p>
-          <label className="mt-2.5 flex cursor-pointer items-start gap-2.5 text-[14px] leading-snug">
+          <label className="mt-2.5 flex cursor-pointer items-start gap-2.5 text-[15px] leading-snug">
             <input
               type="checkbox"
               checked={contactOk}

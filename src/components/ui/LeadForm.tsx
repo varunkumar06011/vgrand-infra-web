@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { navProjects } from '@/data/nav';
 import { trackFb } from '@/lib/fbq';
+import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
+import { SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_WHATSAPP_NUMBER } from '@/lib/site';
 
 interface LeadFormProps {
   /** Stored in leads.source so you can tell where a lead came from. */
@@ -66,6 +68,10 @@ export default function LeadForm({ source, withVisitSlot, submitLabel = 'Send en
         <span className="floor h-14 w-14 border-leaf bg-leaf text-white"><Check size={26} /></span>
         <h3 className="mt-6 !text-[30px]">Thank you, we have it</h3>
         <p className="mt-3 max-w-[46ch] text-[18px]">Our team will call you shortly to confirm. For anything urgent, call or WhatsApp us directly.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href={`tel:${SITE_PHONE_TEL}`} className="btn btn-dark">Call {SITE_PHONE_DISPLAY}</a>
+          <WhatsAppButton variant="pill" phoneNumber={SITE_WHATSAPP_NUMBER} />
+        </div>
       </div>
     );
   }

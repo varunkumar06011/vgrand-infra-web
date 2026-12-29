@@ -58,6 +58,9 @@ export default function ApprovalsPage() {
               ))}
             </ul>
             <p className="mt-8 text-[18px]">
+              You can also look up any project on the <a href="https://rera.ap.gov.in" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4 hover:text-timber-300">Andhra Pradesh RERA website</a>.
+            </p>
+            <p className="mt-4 text-[18px]">
               Want a copy of any document? Call <a href={`tel:${SITE_PHONE_TEL}`} className="font-semibold underline underline-offset-4 hover:text-timber-300">{SITE_PHONE_DISPLAY}</a> or <Link href="/contact" className="font-semibold underline underline-offset-4 hover:text-timber-300">send us a message</Link>.
             </p>
           </div>

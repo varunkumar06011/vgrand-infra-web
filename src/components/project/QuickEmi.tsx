@@ -46,7 +46,7 @@ export default function QuickEmi({ priceLakhs, name }: { priceLakhs: number; nam
         <p className="mt-4 max-w-[46ch] text-[16px]">
           For a loan of {inr(loan)} at {RATE}% a year. Your bank&apos;s rate may differ, so treat this as an estimate.
         </p>
-        <Link href="/emi-calculator" className="btn btn-ghost mt-6">Open full calculator</Link>
+        <Link href={`/emi-calculator?price=${Math.round(priceLakhs)}`} className="btn btn-ghost mt-6">Open full calculator</Link>
       </div>
     </div>
   );

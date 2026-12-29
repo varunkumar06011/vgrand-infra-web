@@ -44,7 +44,7 @@ export default function FlatPhotos({ photos, projectName }: { photos: FlatPhoto[
                 <Image src={p.url} alt={`${projectName}, ${label(p)}`} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </span>
               <span className="mt-2 block text-[16px] font-semibold">{label(p)}</span>
-              <span className="block text-[14px] text-night/70">{date(p.createdAt)}</span>
+              <span className="block text-[15px] text-night/80">{date(p.createdAt)}</span>
             </button>
           </li>
         ))}

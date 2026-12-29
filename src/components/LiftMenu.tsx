@@ -38,7 +38,7 @@ function Corridor({ links }: { links: { href: string; name: string; note?: strin
           <li key={l.href}>
             <Link href={l.href} className="block px-6 py-3 transition-colors hover:bg-night-700">
               <span className="block text-[18px] font-semibold leading-tight">{l.name}</span>
-              {l.note && <span className="mt-0.5 block text-[14px] leading-snug text-white/75">{l.note}</span>}
+              {l.note && <span className="mt-0.5 block text-[15px] leading-snug text-white/80">{l.note}</span>}
             </Link>
           </li>
         ))}
@@ -155,7 +155,7 @@ export default function LiftMenu() {
                 >
                   <Link href={f.href} aria-current={active ? 'page' : undefined} className="flex h-full flex-col items-center justify-center gap-1 !outline-offset-[-4px]">
                     <span aria-hidden className="text-[21px] font-semibold leading-none tabular-nums [font-stretch:120%]">{f.floor}</span>
-                    <span className="text-[13px] font-medium leading-none">{f.name}</span>
+                    <span className="text-[14px] font-medium leading-none">{f.name}</span>
                   </Link>
                   <Corridor links={corridor} />
                 </li>
@@ -163,8 +163,9 @@ export default function LiftMenu() {
             })}
           </ol>
         </nav>
-        <a href={`tel:${SITE_PHONE_TEL}`} aria-label={`Call ${SITE_PHONE_DISPLAY}`} className="grid h-14 shrink-0 place-items-center border-t border-white/20 transition-colors hover:bg-night-700">
-          <Phone size={20} />
+        <a href={`tel:${SITE_PHONE_TEL}`} aria-label={`Call ${SITE_PHONE_DISPLAY}`} className="flex h-[68px] shrink-0 flex-col items-center justify-center gap-1 border-t border-white/20 transition-colors hover:bg-night-700">
+          <Phone size={20} aria-hidden />
+          <span className="text-[14px] font-medium leading-none">Call us</span>
         </a>
         <button type="button" onClick={() => setEnquire(true)} className="h-16 shrink-0 bg-white text-[17px] font-semibold text-night transition-colors hover:bg-timber-300">
           Enquire
@@ -173,8 +174,8 @@ export default function LiftMenu() {
 
       {/* ================= small screens: the dock ================= */}
       <header className="on-night fixed inset-x-0 bottom-0 z-[1000] flex h-dock items-stretch bg-night pb-[env(safe-area-inset-bottom)] text-white lg:hidden">
-        <Link href="/" aria-label="V Grand Infra, home" className="grid w-[68px] shrink-0 place-items-center overflow-hidden">
-          <Logo size={66} />
+        <Link href="/" aria-label="V Grand Infra, home" className="hidden w-[56px] shrink-0 place-items-center overflow-hidden min-[360px]:grid">
+          <Logo size={54} />
         </Link>
         <button
           ref={opener}
@@ -186,10 +187,11 @@ export default function LiftMenu() {
         >
           <span className="floor h-9 w-9 text-[17px]" aria-hidden>{here?.floor ?? 'G'}</span>
           <span className="min-w-0 truncate text-[17px] font-semibold">Menu</span>
-          <ChevronsUpDown size={18} className="shrink-0 text-white/80" aria-hidden />
+          <ChevronsUpDown size={18} className="hidden shrink-0 text-white/80 min-[360px]:block" aria-hidden />
         </button>
+        <a href={`tel:${SITE_PHONE_TEL}`} aria-label={`Call ${SITE_PHONE_DISPLAY}`} className="grid w-[52px] shrink-0 place-items-center border-l border-white/15 transition-colors hover:bg-night-700"><Phone size={22} aria-hidden /></a>
         <WhatsAppButton variant="dock" phoneNumber={SITE_WHATSAPP_NUMBER} />
-        <button type="button" onClick={() => setEnquire(true)} className="shrink-0 bg-rust px-5 text-[17px] font-semibold">Enquire</button>
+        <button type="button" onClick={() => setEnquire(true)} className="shrink-0 bg-rust px-4 text-[17px] font-semibold">Enquire</button>
       </header>
 
       {doors && (

@@ -46,6 +46,7 @@ export default function ProjectRow({ project, index }: { project: Project; index
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={`/projects/${project.slug}`} className="btn btn-primary">See {project.name}</Link>
           {hasWalkthrough(project.slug) && <Link href={`/projects/${project.slug}?tour=open`} className="btn btn-ghost">Walk through the flat</Link>}
+          {!hospital && <Link href="/site-visit" className="btn btn-ghost">Book a site visit</Link>}
         </div>
       </div>
     </article>

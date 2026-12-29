@@ -27,7 +27,7 @@ export default function Footer() {
             <ul className="mt-4 grid gap-1">
               {floors.map((f) => (
                 <li key={f.href}>
-                  <Link href={f.href} className={`flex gap-4 py-1 ${a}`}><span aria-hidden className="w-4 tabular-nums">{f.floor}</span>{f.name}</Link>
+                  <Link href={f.href} className={`flex gap-4 py-2 ${a}`}><span aria-hidden className="w-4 tabular-nums">{f.floor}</span>{f.name}</Link>
                 </li>
               ))}
             </ul>
@@ -35,7 +35,7 @@ export default function Footer() {
           <div>
             <h3 className="!text-[19px]">Projects</h3>
             <ul className="mt-4 grid gap-1">
-              {navProjects.map((p) => <li key={p.slug}><Link href={`/projects/${p.slug}`} className={`block py-1 ${a}`}>{p.name}</Link></li>)}
+              {navProjects.map((p) => <li key={p.slug}><Link href={`/projects/${p.slug}`} className={`block py-2 ${a}`}>{p.name}</Link></li>)}
             </ul>
           </div>
           <div>
@@ -46,8 +46,8 @@ export default function Footer() {
               </a>
               <a href={`mailto:${SITE_EMAIL}`} className={`break-all ${a}`}>{SITE_EMAIL}</a>
               <span className="flex gap-6">
-                <a href={SITE_INSTAGRAM} target="_blank" rel="noopener noreferrer" className={`py-1 underline underline-offset-4 ${a}`}>Instagram</a>
-                <a href={SITE_FACEBOOK} target="_blank" rel="noopener noreferrer" className={`py-1 underline underline-offset-4 ${a}`}>Facebook</a>
+                <a href={SITE_INSTAGRAM} target="_blank" rel="noopener noreferrer" className={`py-2 underline underline-offset-4 ${a}`}>Instagram</a>
+                <a href={SITE_FACEBOOK} target="_blank" rel="noopener noreferrer" className={`py-2 underline underline-offset-4 ${a}`}>Facebook</a>
               </span>
             </address>
           </div>

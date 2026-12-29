@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type Lenis from 'lenis';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
-import { SITE_WHATSAPP_NUMBER } from '@/lib/site';
+import { SITE_WHATSAPP_NUMBER, SITE_PHONE_TEL } from '@/lib/site';
 import type { FlatTourConfig } from '@/data/flatTours';
 import { gsap, useGSAP } from '@/lib/gsap';
 
@@ -23,8 +23,8 @@ const PLACE = {
  * device can't (or shouldn't) run it: data-saver, low memory, no WebGL. With reduced motion the
  * tour still runs but is toned down: the camera follows the scroll 1:1 and text only fades.
  */
-export default function ScrollFlatHero({ tour, projectName, fallback }: {
-  tour: FlatTourConfig; projectName: string; fallback: React.ReactNode;
+export default function ScrollFlatHero({ tour, projectName, fallback, facts }: {
+  tour: FlatTourConfig; projectName: string; fallback: React.ReactNode; facts?: string;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const progressRef = useRef(0);
@@ -102,6 +102,16 @@ export default function ScrollFlatHero({ tour, projectName, fallback }: {
               onReady={() => setStatus('ready')}
               onError={() => setStatus('fallback')}
             />
+          </div>
+        )}
+
+        {facts && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 bg-[linear-gradient(180deg,rgba(18,20,48,0.85)_0%,rgba(18,20,48,0)_100%)] px-5 pb-8 pt-4 text-white md:px-10 lg:px-14">
+            <p className="min-w-0 text-[16px] font-semibold leading-snug md:text-[18px]">{facts}</p>
+            <div className="pointer-events-auto flex shrink-0 gap-2 lg:mr-6">
+              <a href={`tel:${SITE_PHONE_TEL}`} aria-label="Call us" className="btn btn-outline !min-h-[44px] !px-3.5 !py-2">Call</a>
+              <Link href="/site-visit" className="btn btn-primary !min-h-[44px] !px-3.5 !py-2">Book a visit</Link>
+            </div>
           </div>
         )}
 

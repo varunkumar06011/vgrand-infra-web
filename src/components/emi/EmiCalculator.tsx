@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 
 const presets = [
@@ -45,6 +45,12 @@ export default function EmiCalculator() {
   const [downPct, setDownPct] = useState(20);     // down payment %
   const [rate, setRate] = useState(8.75);         // % p.a.
   const [years, setYears] = useState(20);
+
+  // opened from a project page: start from that project's price (?price=36)
+  useEffect(() => {
+    const p = Number(new URLSearchParams(window.location.search).get('price'));
+    if (p >= 10 && p <= 150) setPriceL(Math.round(p));
+  }, []);
 
   const r = useMemo(() => {
     const price = priceL * 100000;

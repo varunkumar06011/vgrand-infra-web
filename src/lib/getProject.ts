@@ -15,7 +15,7 @@ export const getProject = cache(async (slug: string) => {
     if (data && !error) {
       return {
         ...data,
-        image: projectImage(data.slug, data.images?.[0] || '/images/ban a.png'),
+        image: projectImage(data.slug, data.images?.[0] || '/images/ban-a.webp'),
         startingPrice: data.starting_price || 'Contact for details',
         brochure: data.brochure_url || '',
         highlights: data.highlights || [],

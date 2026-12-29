@@ -5,6 +5,8 @@ import EstateHero, { type EstateProject } from '@/components/estate/EstateHero';
 import FlatWalkthrough from '@/components/walkthrough/FlatWalkthrough';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import LouvreImage from '@/components/ui/LouvreImage';
+import HomeProjects, { type HomeProject } from '@/components/HomeProjects';
+import HomeSiteStrip from '@/components/HomeSiteStrip';
 import { HOSPITAL } from '@/data/hospital';
 import { testimonials } from '@/data/testimonials';
 import { hasWalkthrough } from '@/data/tours';
@@ -97,6 +99,22 @@ export default async function Home() {
           walk: hasWalkthrough(p.slug),
         });
 
+  const listed: HomeProject[] = mergeProjects(dbProjects)
+    .filter((p: any) => STILL[p.slug])
+    .map((p: any) => {
+      const hospital = p.slug === 'v-grand-healthcare';
+      const price = splitPrice(p.startingPrice).main;
+      const real = (v?: string) => (v && !/coming soon|to be announced|contact for/i.test(v) ? v : '');
+      return {
+        slug: p.slug,
+        name: p.name,
+        line: `${p.type}, ${p.location}`,
+        facts: hospital ? [real(p.status)].filter(Boolean) : [real(price), real(p.status), real(p.handover) ? `Handover ${p.handover}` : ''].filter(Boolean),
+        image: p.image,
+        alt: hospital ? `Artist's impression of ${p.name}` : `${p.name}, ${p.location}`,
+      };
+    });
+
   const siteUrl = 'https://vgrandgroup.com';
   const websiteSchema = {
     '@context': 'https://schema.org',
@@ -128,6 +146,10 @@ export default async function Home() {
 
       {/* Walk inside: carries on from the night at the end of the model */}
       <FlatWalkthrough />
+
+      <HomeProjects projects={listed} />
+
+      <HomeSiteStrip />
 
       {/* Who is building */}
       <section className="section">

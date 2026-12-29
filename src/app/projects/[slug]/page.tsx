@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Phone } from 'lucide-react';
+import { Phone, Share2 } from 'lucide-react';
 import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import ConstructionUpdateSlideshow from '@/components/ConstructionUpdateSlideshow';
 import BrochureDownload from '@/components/BrochureDownload';
@@ -9,12 +9,16 @@ import FbViewContent from '@/components/FbViewContent';
 import HospitalDetails from '@/components/HospitalDetails';
 import ProjectTour from '@/components/tour/ProjectTour';
 import ScrollFlatHero from '@/components/home/ScrollFlatHero';
-import LouvreImage from '@/components/ui/LouvreImage';
 import FlatPhotos from '@/components/project/FlatPhotos';
 import { getFlatPhotos } from '@/lib/flatPhotos';
 import FloorPlans from '@/components/project/FloorPlans';
 import ProjectFaq from '@/components/project/ProjectFaq';
 import SectionNav from '@/components/project/SectionNav';
+import Breadcrumb from '@/components/project/Breadcrumb';
+import PhotoStrip from '@/components/project/PhotoStrip';
+import { PROJECT_PHOTOS } from '@/data/projectPhotos';
+import { istDate } from '@/lib/istTime';
+import { amenityIcon } from '@/components/project/amenityIcon';
 import QuickEmi from '@/components/project/QuickEmi';
 import OtherProjects from '@/components/project/OtherProjects';
 import { PROJECT_FAQS } from '@/data/projectFaqs';
@@ -106,6 +110,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const navItems = [
     { id: 'details', label: isHospital ? 'Overview' : 'Price' },
     { id: 'walkthrough', label: '3D tour' },
+    { id: 'photos', label: 'Photos' },
     { id: 'floor-plan', label: 'Floor plan' },
     { id: 'emi', label: 'EMI' },
     { id: 'amenities', label: 'Amenities' },
@@ -119,6 +124,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const priceLakhs = parseFloat(String(project.startingPrice).match(/₹\s*([\d.]+)\s*lakh/i)?.[1] ?? '');
   const others = mergeProjects(null).filter((p: any) => p.slug !== slug && p.slug !== 'v-grand-gateway');
   const price = splitPrice(project.startingPrice);
+  const heroFacts = isHospital ? '' : [price.main, project.handover && !/coming soon|to be announced/i.test(project.handover) ? `Handover ${project.handover}` : '', hasRera ? `RERA ${project.rera}` : ''].filter(Boolean).join('  ·  ');
+  const photos = PROJECT_PHOTOS[slug] ?? [];
+  const newestUpdate = dbImages.map((d) => d.created_at).filter(Boolean).sort().pop();
+  const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${project.name}, ${project.type} in ${project.location}: ${siteUrl}/projects/${slug}`)}`;
   const unknown = /coming soon|to be announced|contact for/i;
   const facts = [
     ['Location', project.location],
@@ -151,13 +160,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <FbViewContent id={slug} name={project.name} category={project.type} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateSchema).replace(/</g, '\\u003c') }} />
 
-      {flatTour ? <ScrollFlatHero tour={flatTour} projectName={project.name} fallback={staticHero} /> : staticHero}
+      {flatTour ? <ScrollFlatHero tour={flatTour} projectName={project.name} fallback={staticHero} facts={heroFacts || undefined} /> : staticHero}
 
       <SectionNav items={navItems} summary={navSummary} />
 
       {/* price and facts */}
       <section id="details" className="bg-haze">
-        <div className="container-x grid gap-x-16 gap-y-10 py-14 md:py-20 lg:grid-cols-[1.25fr_1fr]">
+        <div className="container-x grid gap-x-16 gap-y-10 pb-14 pt-4 md:pb-20 lg:grid-cols-[1.45fr_1fr]">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 lg:col-span-2">
+            <Breadcrumb name={project.name} slug={slug} />
+            <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 text-[16px] font-semibold underline underline-offset-4 transition-colors hover:text-rust"><Share2 size={17} aria-hidden /> Share on WhatsApp</a>
+          </div>
           <div>
             {!isHospital && (
               <p className="text-[clamp(38px,5vw,72px)] font-semibold leading-none tracking-tight tabular-nums [font-stretch:116%]">{price.main}</p>
@@ -167,8 +180,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/site-visit" className="btn btn-primary">Book a site visit</Link>
               {!isHospital && <Link href="/emi-calculator" className="btn btn-ghost">Calculate EMI</Link>}
+              <a href={`tel:${SITE_PHONE_TEL}`} className="btn btn-ghost"><Phone size={17} /> Call us</a>
               {project.brochure && <BrochureDownload brochureUrl={project.brochure} projectName={project.name} />}
             </div>
+            {newestUpdate && <p className="mt-5 text-[17px]">Latest site update: <strong>{istDate(newestUpdate)}</strong>. <a href="#updates" className="link">See the photos</a></p>}
           </div>
           <dl className="self-start border-t border-night">
             {facts.map(([k, v]) => (
@@ -193,11 +208,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <div className="container-x pb-20 pt-16 md:pb-28 md:pt-24">
         {isHospital && <HospitalDetails />}
 
-        {slug === 'elite-homes' && (
-          <div className="mb-16 grid gap-3 md:mb-24 md:grid-cols-2">
-            <LouvreImage src="/images/elite-homes.webp" alt="Elite Homes clubhouse and apartments at dusk" sizes="(max-width: 768px) 100vw, 50vw" className="aspect-[4/3]" />
-            <LouvreImage src="/images/elite-pool.webp" alt="Swimming pool and terrace garden at the Elite Homes clubhouse" sizes="(max-width: 768px) 100vw, 50vw" className="aspect-[4/3]" />
-          </div>
+        {photos.length > 0 && (
+          <section id="photos" className="mb-16 md:mb-24">
+            <h2 className="!text-[clamp(28px,2.9vw,42px)]">Photos</h2>
+            <div className="mt-6"><PhotoStrip photos={photos} /></div>
+          </section>
         )}
 
         {project.highlights.length > 0 && !isHospital && (
@@ -227,7 +242,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <section id="amenities" className={band}>
             <h2 className={heading}>Amenities</h2>
             <ul className="-mt-2 grid gap-x-10 text-[21px] font-semibold leading-tight [font-stretch:108%] sm:grid-cols-2 md:text-[25px]">
-              {project.amenities.map((a: string) => <li key={a} className="border-b border-night/20 py-4">{a}</li>)}
+              {project.amenities.map((a: string) => {
+                const Icon = amenityIcon(a);
+                return <li key={a} className="flex items-center gap-4 border-b border-night/20 py-4"><Icon aria-hidden size={26} className="shrink-0 text-rust" />{a}</li>;
+              })}
             </ul>
           </section>
         )}
@@ -269,6 +287,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             />
             <p className="mt-3 text-[16px] md:col-start-2">
               Shows the Koppolu area.{' '}
+              <a className="link" href="https://www.google.com/maps/dir/?api=1&destination=Koppolu,+Ongole,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer">Get directions</a>{' · '}
               <a className="link" href="https://www.google.com/maps/search/?api=1&query=Koppolu,+Ongole,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
             </p>
           </section>
@@ -286,7 +305,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </section>
         )}
 
-        <p className="mb-12 max-w-[78ch] text-[14px] leading-relaxed text-night/70">
+        <p className="mb-12 max-w-[78ch] text-[15px] leading-relaxed text-night/80">
           {isHospital ? 'Images are artist\'s impressions. The final design may differ. ' : 'Images are for illustration. Furniture, finishes and landscaping shown may differ from what is provided. '}
           Specifications and terms are as per the final agreement for sale.
           {hasRera && <> RERA registration number: {project.rera}. Check it on your state RERA website before you buy.</>}
