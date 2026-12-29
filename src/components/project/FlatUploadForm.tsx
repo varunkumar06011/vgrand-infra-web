@@ -72,7 +72,7 @@ export default function FlatUploadForm({ token }: { token: string }) {
     }
   }
 
-  const field = 'mt-2 block min-h-[52px] w-full rounded-lg border border-slate-300 bg-white px-4 text-[18px]';
+  const field = 'mt-2 block min-h-[52px] w-full rounded-[3px] border border-night/40 bg-white px-4 text-[18px]';
 
   return (
     <form onSubmit={send} className="mt-10 grid gap-6">
@@ -86,7 +86,7 @@ export default function FlatUploadForm({ token }: { token: string }) {
       <label className="block">
         <span className="font-semibold">Flat number</span>
         <input value={flat} onChange={(e) => setFlat(e.target.value)} inputMode="text" autoCapitalize="characters" placeholder="302" maxLength={20} className={field} disabled={busy} />
-        {flat && !flatClean && <span className="mt-1 block text-[15px] text-red-600">Use letters, numbers and a dash only, up to 8 characters.</span>}
+        {flat && !flatClean && <span className="mt-1 block text-[15px] text-rust">Use letters, numbers and a dash only, up to 8 characters.</span>}
         {flatClean && flatClean !== flat && <span className="mt-1 block text-[15px]">Will be saved as {flatClean}</span>}
       </label>
 
@@ -112,18 +112,18 @@ export default function FlatUploadForm({ token }: { token: string }) {
           multiple
           disabled={busy}
           onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-          className="mt-2 block w-full text-[17px] file:mr-4 file:min-h-[48px] file:rounded-lg file:border-0 file:bg-slate-900 file:px-5 file:font-semibold file:text-white"
+          className="mt-2 block w-full text-[17px] file:mr-4 file:min-h-[48px] file:rounded-[3px] file:border-0 file:bg-night file:px-5 file:font-semibold file:text-white"
         />
         {files.length > 0 && <p className="mt-2 text-[16px]">{files.length} photo{files.length > 1 ? 's' : ''} chosen</p>}
       </div>
 
-      <button type="submit" disabled={busy} className="min-h-[52px] w-full rounded-lg bg-orange-500 text-[18px] font-bold text-white hover:bg-orange-600 disabled:opacity-60">
+      <button type="submit" disabled={busy} className="btn btn-primary w-full disabled:opacity-60">
         {busy ? `Sending ${status.done} of ${status.total}…` : 'Upload photos'}
       </button>
 
       <div role="status" aria-live="polite">
-        {status.kind === 'ok' && <p className="rounded-lg bg-green-50 p-4 font-semibold text-green-700">Done. {status.saved} photo{status.saved > 1 ? 's' : ''} saved for flat {status.flat}. You can send more.</p>}
-        {status.kind === 'error' && <p className="rounded-lg bg-red-50 p-4 font-semibold text-red-600">{status.message}</p>}
+        {status.kind === 'ok' && <p className="rounded-[3px] bg-leaf/10 p-4 font-semibold text-leaf">Done. {status.saved} photo{status.saved > 1 ? 's' : ''} saved for flat {status.flat}. You can send more.</p>}
+        {status.kind === 'error' && <p className="rounded-[3px] bg-rust/10 p-4 font-semibold text-rust">{status.message}</p>}
       </div>
     </form>
   );

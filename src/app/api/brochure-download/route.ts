@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabaseAdmin';
+import { insertWithSource, sourceFromRequest } from '@/lib/leadSource';
 import { sendLeadToCatgpt } from '@/lib/catgpt';
 import { rateLimit, rateLimitedResponse } from '@/lib/rateLimit';
 
@@ -40,19 +41,19 @@ export async function POST(request: NextRequest) {
 
     const inCrm = await sendLeadToCatgpt(request, { name, email, phone, project: project || 'General', form: 'brochure_download' });
 
-    const { data, error } = await supabase
-      .from('leads')
-      .insert([
-        {
-          name,
-          email,
-          phone,
-          interested_flat: project || 'General',
-          source: 'brochure_download',
-          status: 'new',
-        }
-      ])
-      .select();
+    const { data, error } = await insertWithSource(
+      supabase,
+      'leads',
+      {
+        name,
+        email,
+        phone,
+        interested_flat: project || 'General',
+        source: 'brochure_download',
+        status: 'new',
+      },
+      sourceFromRequest(request)
+    );
 
     if (error && !inCrm) throw error;
 

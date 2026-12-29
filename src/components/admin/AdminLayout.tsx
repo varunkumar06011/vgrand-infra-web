@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
+  Images,
+  Activity,
   Users,
   Building2,
   Package,
-  Images,
   LogOut,
   ShieldCheck,
   Menu,
@@ -26,10 +27,11 @@ interface AdminLayoutProps {
 
 const navItems = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { name: 'Tracking', href: '/admin/tracking', icon: Activity },
   { name: 'Leads', href: '/admin/leads', icon: Users },
   { name: 'Projects', href: '/admin/projects', icon: Building2 },
-  { name: 'Materials', href: '/admin/materials', icon: Package },
   { name: 'Flat photos', href: '/admin/flat-photos', icon: Images },
+  { name: 'Materials', href: '/admin/materials', icon: Package },
 ];
 
 export default function AdminLayout({ children, title }: AdminLayoutProps) {

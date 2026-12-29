@@ -13,10 +13,12 @@ export default async function UploadPage({ params }: { params: Promise<{ token: 
   if (!validUploadToken(token)) notFound();
 
   return (
-    <main className="mx-auto max-w-[720px] px-5 pb-16 pt-28">
-      <h1 className="text-3xl font-bold text-slate-900">Upload flat photos</h1>
-      <p className="mt-3 text-[17px] text-slate-600">Pick the building, type the flat number, choose the photos and send. They appear on the website at once.</p>
-      <FlatUploadForm token={token} />
-    </main>
+    <section className="section">
+      <div className="container-x max-w-[720px]">
+        <h1 className="!text-[clamp(30px,4vw,48px)]">Upload flat photos</h1>
+        <p className="lede mt-4">Pick the building, type the flat number, choose the photos and send. They appear on the website at once.</p>
+        <FlatUploadForm token={token} />
+      </div>
+    </section>
   );
 }

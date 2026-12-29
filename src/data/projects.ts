@@ -34,11 +34,11 @@ export const projects = [
       'Toilets': 'Ceramic tile flooring, European WC, American Standard wash basin',
       'Plastering': 'Sponge finish in cement mortar'
     },
-    image: '/images/ban a.png',
+    image: '/images/ban-a.webp',
     brochure: '/brochures/elite-homes-brochure.pdf'
   },
   {
-    slug: 'tripura',
+    slug: 'v-grand-tripura',
     name: 'Tripura',
     location: 'Koppolu, Ongole',
     type: '2 BHK',
@@ -65,7 +65,7 @@ export const projects = [
       'Windows': 'UPVC windows',
       'Electrical': 'Concealed copper wiring'
     },
-    image: '/images/ban b.png',
+    image: '/images/ban-b.webp',
     brochure: '/brochures/v-grand-tripura-brochure.pdf'
   },
   {
@@ -110,8 +110,25 @@ export const projects = [
       'Generator': 'Backup for lift, Common lighting',
       'Electrical': 'Concealed copper wiring with adequate points in all rooms. A.C Points and two way switches will be provided in bedrooms. Modular switch board of standard make for electrical points, 3 phase power supply'
     },
-    image: '/images/ban c (1).png',
+    image: '/images/ban-c.webp',
     brochure: '/brochures/VGrand Gatway_Brochure.pdf'
+  },
+  {
+    slug: 'v-grand-healthcare',
+    name: 'V Grand Healthcare',
+    location: 'Bhagyanagar, Ongole',
+    type: 'Hospital',
+    area: 'Details coming soon',
+    status: 'Ongoing',
+    handover: 'To be announced',
+    startingPrice: 'Details coming soon',
+    rera: 'RERA registered — number to be added',
+    description: 'V Grand Healthcare Pvt Ltd is building a hospital in Ongole — bringing quality healthcare closer to families in Prakasam district. Full project details and images will be published soon.',
+    highlights: ['Hospital project by V Grand Healthcare Pvt Ltd','RERA registered','Under construction in Ongole'],
+    amenities: [],
+    specs: {},
+    image: '/images/group/hospital/concept-front.webp',
+    brochure: ''
   },
   {
     slug: 'green-valley',

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import Lightbox from '@/components/ui/Lightbox';
 import type { FlatPhoto } from '@/lib/flatPhotoConfig';
 
 const ALL = '';
@@ -22,7 +23,7 @@ export default function FlatPhotos({ photos, projectName }: { photos: FlatPhoto[
   const label = (p: FlatPhoto) => `Flat ${p.flat}${p.area ? `, ${p.area}` : ''}`;
 
   const chip = (active: boolean) =>
-    `min-h-[44px] rounded-md border px-4 text-[15px] font-semibold transition-colors ${active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 hover:border-orange-500 hover:text-orange-600'}`;
+    `min-h-[44px] rounded-[3px] border px-4 text-[16px] font-semibold transition-colors ${active ? 'border-night bg-night text-white' : 'border-night/40 hover:border-rust hover:text-rust'}`;
 
   return (
     <div>
@@ -39,32 +40,23 @@ export default function FlatPhotos({ photos, projectName }: { photos: FlatPhoto[
         {shown.map((p, i) => (
           <li key={p.id}>
             <button type="button" onClick={() => setOpen(i)} className="group block w-full text-left">
-              <span className="relative block aspect-[4/3] overflow-hidden bg-slate-100">
+              <span className="relative block aspect-[4/3] overflow-hidden bg-haze">
                 <Image src={p.url} alt={`${projectName}, ${label(p)}`} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </span>
-              <span className="mt-2 block text-[15px] font-semibold text-slate-800">{label(p)}</span>
-              <span className="block text-[13px] text-slate-500">{date(p.createdAt)}</span>
+              <span className="mt-2 block text-[16px] font-semibold">{label(p)}</span>
+              <span className="block text-[15px] text-night/80">{date(p.createdAt)}</span>
             </button>
           </li>
         ))}
       </ul>
 
-      {open !== null && shown[open] && (
-        <div role="dialog" aria-modal="true" aria-label="Flat photo" className="fixed inset-0 z-[100] flex flex-col bg-black/90 p-4" onClick={() => setOpen(null)}>
-          <div className="flex items-center justify-between text-white">
-            <span className="text-sm">{label(shown[open])} · {date(shown[open].createdAt)}{shown[open].caption ? ` · ${shown[open].caption}` : ''}</span>
-            <button type="button" onClick={() => setOpen(null)} className="min-h-[44px] px-4 text-2xl" aria-label="Close">×</button>
-          </div>
-          <div className="relative mt-2 flex-1" onClick={(e) => e.stopPropagation()}>
-            <Image src={shown[open].url} alt={`${projectName}, ${label(shown[open])}`} fill sizes="100vw" className="object-contain" />
-          </div>
-          {shown.length > 1 && (
-            <div className="mt-2 flex justify-center gap-3" onClick={(e) => e.stopPropagation()}>
-              <button type="button" onClick={() => setOpen((open - 1 + shown.length) % shown.length)} className="min-h-[44px] rounded-md bg-white/15 px-5 text-white">Previous</button>
-              <button type="button" onClick={() => setOpen((open + 1) % shown.length)} className="min-h-[44px] rounded-md bg-white/15 px-5 text-white">Next</button>
-            </div>
-          )}
-        </div>
+      {open !== null && (
+        <Lightbox
+          shots={shown.map((p) => ({ src: p.url, alt: `${projectName}, ${label(p)}`, caption: `${label(p)} · ${date(p.createdAt)}${p.caption ? ` · ${p.caption}` : ''}` }))}
+          index={open}
+          onIndex={setOpen}
+          onClose={() => setOpen(null)}
+        />
       )}
     </div>
   );
