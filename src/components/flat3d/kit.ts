@@ -91,6 +91,18 @@ export class Mats {
     return t;
   }
 
+  /**
+   * Paint the textures these slots need in the current style, handing the thread back after
+   * each one. They are cached by the same key `get` uses, so the result is identical to
+   * painting them all at once inside `build`, just without one long freeze.
+   */
+  async paint(slots: string[], hold: () => Promise<void>) {
+    for (const slot of slots) {
+      const s = matSpec(slot, this.style);
+      if (s.tex) { this.texture(s.tex, s.size); await hold(); }
+    }
+  }
+
   /** paint a style's textures ahead of time so the first switch to it is instant */
   warm(style: StyleId) {
     for (const slot of this.mats.keys()) {
@@ -551,6 +563,11 @@ export class Kit {
   }
 
   /** merge everything; returns one group per (dollhouse layer × style × furniture) combination */
+  /** the material slots the geometry so far will use */
+  slotNames(): string[] {
+    return [...new Set([...this.batches.values()].map((b) => b.slot))];
+  }
+
   build(mats: Mats): BuiltGroup[] {
     const groups = new Map<string, BuiltGroup>();
     for (const b of this.batches.values()) {

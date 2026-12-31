@@ -296,12 +296,40 @@ export class FlatWorld {
 
   /** build (or rebuild) the home for one of the two plans */
   build(id: PlanId) {
+    this.finishBuild(id, this.buildKit(id));
+  }
+
+  /** step 1 of build(): the walls and furniture as geometry */
+  buildKit(id: PlanId): Kit {
+    const kit = this.buildShellKit(id);
+    this.furnishKit(id, kit);
+    return kit;
+  }
+
+  /** step 1a: the walls, doors and windows */
+  buildShellKit(id: PlanId): Kit {
     this.disposePlan();
     const plan = (this.plan = PLANS[id]);
     const kit = new Kit(this.q.hi ? 1 : this.q.tier === 1 ? 0.75 : 0.6);
     buildShell(kit, plan);
     this.wallSolids = kit.solids.slice();
+    return kit;
+  }
+
+  /** step 1b: the furniture and fittings */
+  furnishKit(id: PlanId, kit: Kit) {
+    const plan = PLANS[id];
     kit.fit(true, () => furnish(kit, plan));
+  }
+
+  /** optional step between 1 and 2: paint the textures now, a piece at a time, so the page stays responsive */
+  prepaintTextures(kit: Kit, hold: () => Promise<void>) {
+    return this.mats.paint(kit.slotNames(), hold);
+  }
+
+  /** step 2 of build(): materials, merged meshes, the town and the shading overlays */
+  finishBuild(id: PlanId, kit: Kit) {
+    const plan = PLANS[id];
     this.groups = kit.build(this.mats);
     this.tris = kit.tris;
     this.shellSolids = kit.solids;

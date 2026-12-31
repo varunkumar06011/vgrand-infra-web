@@ -5,6 +5,7 @@ import { FT, roomAt, roomById, roomText, sqft, type Lang, type PlanDef, type Pla
 import { CUT, H } from './shell';
 import type { StyleId } from './styles';
 import { FlatWorld, preloadWorld, TIME_MAX, TIME_MIN } from './world';
+import { yieldToMain } from '@/lib/whenIdle';
 
 export type Mode = 'walk' | 'doll';
 export type RoomInfo = { id: string; name: string; dims: string; sqft: number | null; point: string };
@@ -235,7 +236,19 @@ export class FlatEngine {
     this.ev.progress?.(0.3);
     await frame();
     if (this.disposed) return;
-    this.world.build(this.opts.plan);
+    // the same build as world.build(), with the textures painted one at a time so the page
+    // can answer taps and keep the loading bar moving instead of freezing for seconds
+    const kit = this.world.buildShellKit(this.opts.plan);
+    await yieldToMain();
+    if (this.disposed) return;
+    this.world.furnishKit(this.opts.plan, kit);
+    await yieldToMain();
+    if (this.disposed) return;
+    await this.world.prepaintTextures(kit, yieldToMain);
+    if (this.disposed) return;
+    this.world.finishBuild(this.opts.plan, kit);
+    await yieldToMain();
+    if (this.disposed) return;
     this.ev.progress?.(0.82);
     await frame();
     if (this.disposed) return;
@@ -259,7 +272,8 @@ export class FlatEngine {
     this.camera.near = 0.6;
     this.camera.updateProjectionMatrix();
     this.camera.layers.enableAll();
-    r.compile(this.world.scene, this.camera);
+    await r.compileAsync(this.world.scene, this.camera);
+    if (this.disposed) return;
     this.world.update(1, this.world.centre);
     this.ev.progress?.(1);
     this.last = performance.now();

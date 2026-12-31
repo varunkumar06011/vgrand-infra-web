@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
 import Lightbox, { isVideo, type Shot } from '@/components/ui/Lightbox';
+import LazyVideo from '@/components/ui/LazyVideo';
 
 interface UpdateImage {
   id: number;
@@ -52,7 +53,7 @@ export default function ConstructionUpdateSlideshow({ projectId, initialImages }
               <span className="relative block aspect-[16/10] overflow-hidden bg-haze-200">
                 {isVideo(s.src) ? (
                   <>
-                    <video src={s.src} preload="metadata" muted playsInline className="h-full w-full object-cover" />
+                    <LazyVideo src={s.src} className="h-full w-full object-cover" />
                     <span aria-hidden className="absolute bottom-3 left-3 grid h-12 w-12 place-items-center rounded-full bg-night text-white"><Play size={20} fill="currentColor" /></span>
                   </>
                 ) : (

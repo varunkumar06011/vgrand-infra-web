@@ -8,6 +8,7 @@ import WhatsAppButton from '@/components/whatsapp/WhatsAppButton';
 import { SITE_WHATSAPP_NUMBER, SITE_PHONE_TEL } from '@/lib/site';
 import type { FlatTourConfig } from '@/data/flatTours';
 import { gsap, useGSAP } from '@/lib/gsap';
+import { whenIdle } from '@/lib/whenIdle';
 
 // three.js + model are only fetched on the client, after first paint
 const FlatScene = dynamic(() => import('./FlatScene'), { ssr: false });
@@ -43,10 +44,15 @@ export default function ScrollFlatHero({ tour, projectName, fallback, facts }: {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const weak = !!saveData || (mem !== undefined && mem < 3);
     queueMicrotask(() => {
       setCalm(reduced);
-      setStatus(saveData || (mem !== undefined && mem < 3) ? 'fallback' : 'loading');
+      if (weak) setStatus('fallback');
     });
+    // the poster shows meanwhile; the 3D scene starts once the page has loaded and is idle,
+    // so it never blocks the first taps and scrolls
+    if (weak) return;
+    return whenIdle(() => setStatus('loading'));
   }, []);
 
   const usable = status !== 'fallback';

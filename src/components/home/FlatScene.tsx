@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { PlanId } from '@/components/flat3d/plans';
+import { yieldToMain } from '@/lib/whenIdle';
 
 type SceneMeta = {
   ceilingHeight?: number;
@@ -128,11 +129,23 @@ export default function FlatScene({ url, plan, camPath, lookPath, shiftKeys = []
           w.animate = false;
           await new Promise((r) => requestAnimationFrame(r));
           if (disposed) { w.dispose(); return; }
-          w.build(plan);
+          // the same steps as w.build(plan), with a pause after each so taps and scrolls get through
+          const kit = w.buildShellKit(plan);
+          await yieldToMain();
+          if (disposed) { w.dispose(); return; }
+          w.furnishKit(plan, kit);
+          await yieldToMain();
+          if (disposed) { w.dispose(); return; }
+          await w.prepaintTextures(kit, yieldToMain);
+          if (disposed) { w.dispose(); return; }
+          w.finishBuild(plan, kit);
+          await yieldToMain();
+          if (disposed) { w.dispose(); return; }
           world = w;
           scene = w.scene;
           w.setSize(vw * renderer.getPixelRatio(), vh * renderer.getPixelRatio());
-          renderer.compile(scene, camera);
+          await renderer.compileAsync(scene, camera);
+          if (disposed) return;
           loaded = true;
           onReady();
         })
@@ -258,6 +271,7 @@ export default function FlatScene({ url, plan, camPath, lookPath, shiftKeys = []
         }
       });
       renderer.dispose();
+      renderer.forceContextLoss(); // give the graphics context back at once (phones allow only a few)
       canvas.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

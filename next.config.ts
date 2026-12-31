@@ -29,7 +29,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    // 3D models and pictures keep their file names when replaced, so cache them for a week and
+    // refresh quietly in the background (repeat visits are fast; updates still arrive)
+    const longCache = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }];
     return [
+      { source: '/models/:path*', headers: longCache },
+      { source: '/images/:path*', headers: longCache },
       {
         source: '/(.*)',
         headers: [

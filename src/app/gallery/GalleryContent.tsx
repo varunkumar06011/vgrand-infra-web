@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Play } from 'lucide-react';
 import Lightbox, { isVideo, type Shot } from '@/components/ui/Lightbox';
+import LazyVideo from '@/components/ui/LazyVideo';
 
 const items: { src: string; title: string; desc: string; span: string }[] = [
   { src: '/images/site-1.webp', title: 'Site overview', desc: 'Our ongoing project in Koppolu, Ongole', span: 'md:col-span-8 md:row-span-2' },
@@ -26,7 +27,7 @@ export default function GalleryContent() {
             <button type="button" onClick={() => setOpen(i)} aria-label={`Open ${item.title}`} className="on-night group relative block aspect-[4/3] h-full w-full overflow-hidden bg-night text-left text-white md:aspect-auto">
               {isVideo(item.src) ? (
                 <>
-                  <video src={item.src} preload="metadata" muted playsInline className="absolute inset-0 h-full w-full object-cover" />
+                  <LazyVideo src={item.src} className="absolute inset-0 h-full w-full object-cover" />
                   <span aria-hidden className="absolute left-5 top-5 grid h-14 w-14 place-items-center rounded-full bg-rust"><Play size={22} fill="currentColor" /></span>
                 </>
               ) : (

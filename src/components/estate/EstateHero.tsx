@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type Lenis from 'lenis';
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '@/lib/gsap';
 import type { EstateScene } from './scene';
+import { whenIdle } from '@/lib/whenIdle';
 
 export type EstateProject = {
   slug: string;
@@ -46,6 +47,7 @@ export default function EstateHero({ projects }: { projects: EstateProject[] }) 
     const mount = stage.current;
     if (!mount) return;
     let gone = false;
+    let cancelIdle: () => void = () => {};
     let made: EstateScene | null = null;
     const small = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
     const ro = new ResizeObserver(() => made?.resize());
@@ -59,6 +61,9 @@ export default function EstateHero({ projects }: { projects: EstateProject[] }) 
     };
 
     (async () => {
+      // wait for the page to finish loading and go quiet before fetching and building the 3D scene
+      await new Promise<void>((resolve) => { cancelIdle = whenIdle(resolve); });
+      if (gone) return;
       const { EstateScene: Scene } = await import('./scene');
       await document.fonts?.ready;
       if (gone) return;
@@ -76,6 +81,7 @@ export default function EstateHero({ projects }: { projects: EstateProject[] }) 
 
     return () => {
       gone = true;
+      cancelIdle();
       ro.disconnect(); io.disconnect();
       window.removeEventListener('flat3d:open', onFlat);
       document.removeEventListener('visibilitychange', sync);
