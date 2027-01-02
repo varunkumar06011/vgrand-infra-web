@@ -125,8 +125,8 @@ export default function EstateHero({ projects }: { projects: EstateProject[] }) 
     const ease = 'sine.inOut';
     gsap.timeline({ defaults: { ease }, scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.7 } })
       // around Elite Homes
-      .to(v, { yaw: -46, pitch: 9, zoom: 1.04, right: 0.24, down: 0.06, hour: 11, duration: 0.15 }, 0)
-      .to(v, { yaw: -58, pitch: 12, zoom: 1.14, hour: 15, duration: 0.2 }, 0.15)
+      .to(v, { yaw: -46, pitch: 15, zoom: 1.04, right: 0.24, down: 0.06, hour: 11, duration: 0.15 }, 0)
+      .to(v, { yaw: -58, pitch: 19, zoom: 1.14, hour: 15, duration: 0.2 }, 0.15)
       // across to Tripura, which goes up as we arrive
       .to(v, { at: 1, duration: 0.13 }, 0.35)
       .to(v, { zoom: 0.86, duration: 0.065 }, 0.35)
@@ -185,6 +185,13 @@ export default function EstateHero({ projects }: { projects: EstateProject[] }) 
     </>
   );
 
+  // on phones the words sit over the model: fade the sky back in behind them (morning, dusk, night)
+  const fade = [
+    'max-lg:bg-[linear-gradient(0deg,#ebe6ee_74%,rgba(235,230,238,0)_100%)] max-lg:pt-20',
+    'max-lg:bg-[linear-gradient(0deg,#f2c0a8_74%,rgba(242,192,168,0)_100%)] max-lg:pt-20',
+    'max-lg:bg-[linear-gradient(0deg,#2b2f5e_74%,rgba(43,47,94,0)_100%)] max-lg:pt-20',
+  ];
+
   if (mode === 'still') {
     const sky = ['sky-morning text-night', 'sky-dusk text-night', 'sky-night text-white on-night'];
     return (
@@ -211,11 +218,11 @@ export default function EstateHero({ projects }: { projects: EstateProject[] }) 
         <div ref={stage} role="img" aria-label="Scale model of the V Grand Infra projects" className={`absolute inset-0 transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`} />
 
         <div className="pointer-events-none absolute inset-0">
-          <div data-panel="0" className="container-x absolute inset-x-0 bottom-[calc(var(--dock)+22px)] lg:bottom-auto lg:top-[7.5vh]">
+          <div data-panel="0" className={`container-x absolute inset-x-0 bottom-dock pb-[22px] lg:bottom-auto lg:top-[7.5vh] lg:pb-0 ${fade[0]}`}>
             <div className="pointer-events-auto w-fit">{intro}</div>
           </div>
           {projects.map((p, i) => (
-            <div key={p.slug} data-panel={i + 1} className="container-x invisible absolute inset-x-0 bottom-[calc(var(--dock)+22px)] opacity-0 lg:bottom-auto lg:top-[15vh]">
+            <div key={p.slug} data-panel={i + 1} className={`container-x invisible absolute inset-x-0 bottom-dock pb-[22px] opacity-0 lg:bottom-auto lg:top-[15vh] lg:pb-0 ${fade[i]}`}>
               <div className="pointer-events-auto w-fit max-w-[470px]">{detail(p)}</div>
             </div>
           ))}

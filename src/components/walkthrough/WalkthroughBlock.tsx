@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { Footprints } from 'lucide-react';
 import type { PlanId } from '@/components/flat3d/plans';
 import PlanModel from './PlanModel';
+import FlatGallery from './FlatGallery';
 
 // three.js + the whole walkthrough only load when the visitor gets near this block
 const FlatExperience = dynamic(() => import('@/components/flat3d/FlatExperience'), { ssr: false });
@@ -16,6 +17,8 @@ type Props = {
   features: string[];
   /** which plan the picture shows */
   plan: PlanId;
+  /** room pictures from the walkthrough; without them the plan grows into a model instead */
+  views?: { id: string; name: string; src: string }[];
   buttonLabel?: string;
   ariaLabel: string;
   /** passed on to the walkthrough; its defaults are Elite Homes' two plans */
@@ -23,7 +26,7 @@ type Props = {
 };
 
 /** "Step inside": the floor plan growing into a model, and the button that opens the 3D walkthrough. */
-export default function WalkthroughBlock({ title, children, features, plan, buttonLabel = 'Enter the 3D home', ariaLabel, experience }: Props) {
+export default function WalkthroughBlock({ title, children, features, plan, views, buttonLabel = 'Enter the 3D home', ariaLabel, experience }: Props) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -65,21 +68,41 @@ export default function WalkthroughBlock({ title, children, features, plan, butt
 
   const close = useCallback(() => setOpen(false), []);
 
+  const enter = (
+    <button type="button" onClick={() => setOpen(true)} aria-label={ariaLabel} className="btn btn-primary mt-8 !min-h-[56px] !px-7 !text-[18px]">
+      <Footprints size={20} /> {buttonLabel}
+    </button>
+  );
+
   return (
     <div ref={wrapRef} className="on-night overflow-hidden bg-night text-white">
-      <div className="container-x grid items-center gap-y-4 py-20 md:py-28 lg:grid-cols-[1fr_1.15fr] lg:gap-x-12">
-        <div className="relative z-10">
-          <h2>{title}</h2>
-          <div className="mt-5 max-w-[54ch] text-[18px] text-white/85">{children}</div>
-          <button type="button" onClick={() => setOpen(true)} aria-label={ariaLabel} className="btn btn-primary mt-8 !min-h-[56px] !px-7 !text-[18px]">
-            <Footprints size={20} /> {buttonLabel}
-          </button>
-          <ul className="mt-8 grid gap-x-8 border-t border-white/25 text-[16px] text-white/85 sm:grid-cols-2">
-            {features.map((f) => <li key={f} className="border-b border-white/15 py-2.5">{f}</li>)}
+      {views ? (
+        <div className="container-x py-20 md:py-28">
+          <div className="grid gap-x-12 gap-y-7 lg:grid-cols-[1fr_1.15fr] lg:items-end">
+            <h2 className="!text-[clamp(38px,5.6vw,84px)] !leading-[0.98]">{title}</h2>
+            <div>
+              <div className="max-w-[54ch] text-[18px] text-white/85">{children}</div>
+              {enter}
+            </div>
+          </div>
+          <FlatGallery views={views} onOpen={() => setOpen(true)} />
+          <ul className="grid gap-x-8 text-[16px] text-white/85 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f) => <li key={f} className="border-b border-white/20 py-3">{f}</li>)}
           </ul>
         </div>
-        <PlanModel plan={plan} className="mx-auto aspect-square w-full max-w-[680px]" />
-      </div>
+      ) : (
+        <div className="container-x grid items-center gap-y-4 py-20 md:py-28 lg:grid-cols-[1fr_1.15fr] lg:gap-x-12">
+          <div className="relative z-10">
+            <h2>{title}</h2>
+            <div className="mt-5 max-w-[54ch] text-[18px] text-white/85">{children}</div>
+            {enter}
+            <ul className="mt-8 grid gap-x-8 border-t border-white/25 text-[16px] text-white/85 sm:grid-cols-2">
+              {features.map((f) => <li key={f} className="border-b border-white/15 py-2.5">{f}</li>)}
+            </ul>
+          </div>
+          <PlanModel plan={plan} className="mx-auto aspect-square w-full max-w-[680px]" />
+        </div>
+      )}
       {open && typeof document !== 'undefined' && createPortal(<FlatExperience onClose={close} {...experience} />, document.body)}
     </div>
   );

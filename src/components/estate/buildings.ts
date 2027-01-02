@@ -128,8 +128,8 @@ function eliteClubhouse(k: Kit) {
 
 export function eliteHomes(paints: Paints) {
   const k = new Kit(paints, 19.5);
-  plinth(k, 100, 50, 13, -2);
-  k.block('lawn', -34, -0.12, -24, 94, 0.12, 32, 0);
+  plinth(k, 100, 72, 13, -13);
+  k.block('lawn', -34, -0.12, -46, 94, 0.12, 54, 0);
   k.block('road', -34, -0.12, 12.5, 94, 0.1, 8.6, 0);
   for (let i = 0; i < 15; i++) k.block('mark', -32 + i * 6.1, -0.02, 16.7, 2.8, 0.03, 0.2, 0);
   k.block('plinth', -34, -0.12, 8, 94, 0.2, 4.5, 0);
@@ -155,16 +155,55 @@ export function eliteHomes(paints: Paints) {
   k.block('plaster', -16.5, 0, 6.9, 14, 1.9, 0.22);
   k.block('stone', -9.5, 0, 6.8, 1, 2.3, 0.42);
 
-  // swimming pool and deck beside the clubhouse
-  k.block('stone', -29.5, -0.02, -14, 12.5, 0.16, 15, 0.01);
-  k.block('water', -28, 0.06, -12.4, 6.6, 0.12, 11.8, 0.02);
-  for (let i = 0; i < 4; i++) k.block('timber', -20, 0.14, -11.2 + i * 2.7, 2.1, 0.3, 0.8, 0.02);
-  k.block('plaster', -31, 0, 6.9, 14.5, 1.9, 0.22);
-  k.block('plaster', -31, 0, -19, 0.22, 1.9, 26);
+  // behind the clubhouse, as on the site plan: timber deck, swimming pool, then the play area
+  k.block('timber', -15, -0.02, -17.6, 16, 0.18, 4.4, 0.01);
+  for (let i = 0; i < 16; i++) k.block('timberDark', -14.6 + i, 0.16, -17.6, 0.08, 0.02, 4.4, 0.01);
+  k.block('stone', -15, -0.02, -37.6, 16, 0.2, 20, 0.01);
+  k.block('mark', -12.4, 0.18, -36, 9.4, 0.08, 16.8, 0.02); // white tile rim
+  k.block('water', -11.8, 0.2, -35.4, 8.2, 0.1, 15.6, 0.02);
+  for (let i = 1; i < 4; i++) k.block('mark', -11.8 + i * 2.05, 0.305, -35.4, 0.1, 0.01, 15.6, 0.02); // lanes
+  for (let i = 0; i < 4; i++) {
+    const z = -33.6 + i * 4;
+    k.block('plaster', -2.3, 0.2, z, 2.4, 0.3, 0.9, 0.02);
+    k.tilt('plaster', [0, 0.75, z + 0.45], [0.18, 0.9, 0.9], [0, 0, -0.5], 0.02);
+  }
+  for (const [x, z] of [[-13.7, -31], [-13.7, -24]] as const) {
+    k.post('fin', x, 0.18, z, 0.09, 2.5);
+    k.tilt('rust', [x, 2.75, z], [2.3, 0.14, 2.3], [0, 0.785, 0], 0.05);
+    k.tilt('plaster', [x, 2.9, z], [1.3, 0.14, 1.3], [0, 0.785, 0], 0.05);
+  }
+  // play area: sand court, swings and a slide
+  k.shape('plinth', roundedSlab(15, 6.4, 0.16, 2.8), [-7, 0, -42], 0.01);
+  for (const x of [-12.6, -8.6]) for (const dz of [-0.8, 0.8]) k.tilt('rust', [x, 1.25, -42 + dz * 0.6], [0.16, 2.7, 0.16], [-dz * 0.36, 0, 0], 0.03);
+  k.block('rust', -12.7, 2.45, -42.1, 4.2, 0.16, 0.16, 0.05);
+  for (const x of [-11.6, -9.9]) {
+    k.block('fin', x, 0.8, -42.05, 0.05, 1.7, 0.05, 0.04);
+    k.block('fin', x + 0.6, 0.8, -42.05, 0.05, 1.7, 0.05, 0.04);
+    k.block('timber', x - 0.05, 0.72, -42.25, 0.75, 0.1, 0.45, 0.04);
+  }
+  k.block('leaf', -4.4, 0, -43, 1.3, 1.7, 1.3, 0.03);
+  k.tilt('rust', [-1.9, 0.95, -42.35], [3.4, 0.14, 0.9], [0, 0, -0.48], 0.04);
+  for (const [x, z] of [[-6.4, -40.6], [-10.8, -40.2], [-1.2, -40.8], [-13.6, -27.5]]) k.person(x, z);
 
-  for (const [x, z, s] of [[-27, 10.4, 0.95], [-18.5, 10.6, 0.8], [22, 10.4, 0.85], [32, 10.6, 0.9], [42, 10.3, 0.85], [55, 9.6, 1.1], [-27, -18.5, 1.3], [-19.5, -20.5, 1.2], [-9, -20.5, 1.15], [56.5, -8, 1.25], [56, -19, 1.3]] as const) k.tree(x, z, s);
+  // paved drive from the gate to the back
+  k.block('plinth', 2.6, -0.02, -45, 8, 0.06, 53, 0);
+  k.car('slate', 5, -14, Math.PI / 2); k.car('plaster', 5, -30, Math.PI / 2);
+
+  // compound wall around the back and the clubhouse side
+  k.block('plaster', -31, 0, 6.9, 14.5, 1.9, 0.22);
+  k.block('plaster', -31, 0, -46, 0.22, 1.9, 53);
+  k.block('plaster', -31, 0, -46, 88, 1.9, 0.22);
+
+  for (const [x, z, s] of [[-27, 10.4, 0.95], [-18.5, 10.6, 0.8], [22, 10.4, 0.85], [32, 10.6, 0.9], [42, 10.3, 0.85], [55, 9.6, 1.1], [-28, -40, 1.3], [-27, -30, 1.15], [56.5, -8, 1.25], [56, -19, 1.3], [16, -42, 1.2], [27, -43, 1.35], [39, -42, 1.2], [50, -43, 1.3]] as const) k.tree(x, z, s);
+  for (const [x, z] of [[-20, 2], [-20, -9], [-20, -20], [-20, -31], [13.5, -24], [13.5, -34]]) k.palm(x, z);
   for (let i = 0; i < 12; i++) k.hedge(13 + i * 3.6, 7.6, 2.4, 0.7, 0.55);
-  k.car('plaster', 28, 15, 0); k.car('slate', 6, 9.8, Math.PI / 2); k.car('fin', 46, 18.7, Math.PI); k.car('rust', -8, 18.6, Math.PI);
+  for (let i = 0; i < 9; i++) k.hedge(-16.6, -36 + i * 2.4, 0.8, 1.8, 0.7);
+  for (const x of [-24, 1, 26, 51]) k.streetLamp(x, 11.4);
+  k.car('plaster', 6, 9.8, Math.PI / 2);
+  k.traffic('plaster', 15, 1, -33, 59, 7, 0.1);
+  k.traffic('slate', 15, 1, -33, 59, 7, 0.62);
+  k.traffic('fin', 18.7, -1, -33, 59, 8.5, 0.35);
+  k.traffic('rust', 18.7, -1, -33, 59, 8.5, 0.85);
   for (const [x, z] of [[17, 9.4], [18, 9.7], [37, 9.5], [-14, 9.6], [50, 9.4], [-19, 1.6]]) k.person(x, z);
   return k.finish();
 }
@@ -264,7 +303,9 @@ export function tripura(paints: Paints) {
   for (const [x, z, s] of [[-10, 6.6, 1.45], [-10.5, -4, 1.3], [-9.5, -14.5, 1.5], [36.5, 6.4, 1.35], [37, -5, 1.4], [36, -16, 1.3], [8, -18, 1.2], [21, -18.4, 1.25]] as const) k.tree(x, z, s);
   for (let i = 0; i < 6; i++) k.hedge(-4.6 + i * 1.8, 4.7, 1.3, 0.6, 0.6);
   for (let i = 0; i < 6; i++) k.hedge(21.8 + i * 1.8, 4.7, 1.3, 0.6, 0.6);
-  k.car('plaster', 18.5, 11, 0); k.car('slate', 34, 15.3, Math.PI);
+  k.car('plaster', 18.5, 11, 0);
+  k.traffic('slate', 15.3, -1, -13, 41, 6, 0.2);
+  k.traffic('plaster', 11.4, 1, -13, 41, 5, 0.7);
   for (const [x, z] of [[-1.6, 6.6], [12, 6.4], [13, 6.9], [27.5, 6.6]]) k.person(x, z);
   return k.finish();
 }
@@ -323,7 +364,9 @@ export function healthcare(paints: Paints) {
   k.label('EMERGENCY 24×7', [-17.5, 4.65, 6.26], 9.5, 0.62, { color: '#ffffff', font: DISPLAY });
 
   for (const [x, z, s] of [[-38, 1.6, 1.3], [-38.5, -8, 1.4], [-38, -19, 1.35], [38, 1.4, 1.3], [38.5, -9, 1.4], [38, -20, 1.35], [-36, 15.2, 0.95], [-26, 15.3, 1], [-15, 15.2, 0.95], [-4, 15.3, 1], [22, 15.3, 1], [32, 15.2, 0.95]] as const) k.tree(x, z, s);
-  k.car('plaster', -17, 7.6, 0); k.car('fin', 24, 10.6, 0); k.car('slate', 30, 7.2, 0); k.car('plaster', 10, 18.6, 0); k.car('rust', -24, 22.6, Math.PI);
+  k.car('plaster', -17, 7.6, 0); k.car('fin', 24, 10.6, 0); k.car('slate', 30, 7.2, 0); 
+  k.traffic('plaster', 18.6, 1, -42, 42, 7, 0.15);
+  k.traffic('rust', 22.6, -1, -42, 42, 8, 0.6);
   for (const [x, z] of [[6, 10], [7, 10.4], [12, 9.6], [-10, 8.6], [19.5, 5], [-29, 14.9]]) k.person(x, z);
   return k.finish();
 }
