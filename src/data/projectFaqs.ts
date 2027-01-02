@@ -2,12 +2,11 @@ export type Faq = { q: string; a: string };
 
 /**
  * Questions buyers ask about a specific project. Every answer comes from the project's own
- * details (price, handover, RERA, specs); change those in src/data/projects.ts, not here, and
+ * details (handover, RERA, specs); change those in src/data/projects.ts, not here, and
  * update the answer when they change.
  */
 export const PROJECT_FAQS: Record<string, Faq[]> = {
   'elite-homes': [
-    { q: 'What is the price of a flat in Elite Homes?', a: 'A 3 BHK of 1,771 sq.ft is ₹76 Lakhs, all inclusive: registration and end-to-end. You can work out the monthly instalment on the EMI calculator.' },
     { q: 'When will I get possession?', a: 'Handover is planned for December 2026. See the construction updates on this page for the latest progress on site.' },
     { q: 'Is Elite Homes RERA registered?', a: 'Yes. The RERA registration number is P08440065656. All approvals are listed on the Approvals page.' },
     { q: 'Which facings are available?', a: 'Both East and West facing 3 BHKs. The floor plan above shows the room sizes of each, and the 3D walkthrough lets you walk through both.' },
@@ -16,7 +15,6 @@ export const PROJECT_FAQS: Record<string, Faq[]> = {
     { q: 'How can I see the flat before booking?', a: 'Book a site visit and our team will walk you through the site. You can also take the 3D walkthrough from your phone first.' },
   ],
   'v-grand-tripura': [
-    { q: 'What is the price of a flat in Tripura?', a: 'A 2 BHK of 1,198 sq.ft is ₹36 Lakhs per unit. You can work out the monthly instalment on the EMI calculator.' },
     { q: 'When will I get possession?', a: 'Handover is planned in 8 months. See the construction updates on this page for progress on site.' },
     { q: 'Is Tripura approved?', a: 'Tripura is OMC approved. Approval details are on the Approvals page.' },
     { q: 'Where is it?', a: 'In Koppolu, Ongole, close to schools, hospitals and the NH-16 highway.' },

@@ -1,7 +1,7 @@
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Euler, Group, IcosahedronGeometry,
   InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshStandardMaterial,
-  PlaneGeometry, Quaternion, RGBADepthPacking, SRGBColorSpace, Vector3, type Material,
+  PlaneGeometry, Quaternion, RepeatWrapping, RGBADepthPacking, SRGBColorSpace, Vector3, type Material, type Texture,
 } from 'three';
 
 /**
@@ -82,9 +82,33 @@ function jaaliTexture() {
   return t;
 }
 
+/** light ripple lines for the swimming pool, drawn once; the offset drifts to make the water move */
+function waterTexture() {
+  const S = 128, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  g.fillStyle = PALETTE.water;
+  g.fillRect(0, 0, S, S);
+  g.strokeStyle = 'rgba(220,248,255,0.55)';
+  g.lineWidth = 2;
+  for (let row = 0; row < 8; row++) {
+    g.beginPath();
+    for (let x = 0; x <= S; x += 4) {
+      const y = row * 16 + 8 + Math.sin((x / S) * Math.PI * 4 + row * 2.1) * 4;
+      if (x) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.stroke();
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping;
+  return t;
+}
+
 export type Paints = ReturnType<typeof makePaints>;
 export function makePaints() {
   const jaali = jaaliTexture();
+  const water = waterTexture();
   /** window glow, 0 by day and up at night */
   const make = (build: { value: number }) => {
     const mats = new Map<Paint, MeshStandardMaterial>();
@@ -96,7 +120,7 @@ export function makePaints() {
           : p === 'glass' ? { color: PALETTE.glass, roughness: 0.25, metalness: 0.1, emissive: '#ffc37a', emissiveIntensity: 0 }
           : p === 'dim' ? { color: PALETTE.dim, roughness: 0.25, metalness: 0.1, emissive: '#7f8fc4', emissiveIntensity: 0 }
           : p === 'lamp' ? { color: PALETTE.lamp, roughness: 0.6, emissive: '#ffb866', emissiveIntensity: 0.25 }
-          : p === 'water' ? { color: PALETTE.water, roughness: 0.15, metalness: 0.1 }
+          : p === 'water' ? { map: water, roughness: 0.15, metalness: 0.1 }
           : p === 'rail' ? { color: PALETTE.rail, roughness: 0.2, transparent: true, opacity: 0.45, depthWrite: false }
           : { color: PALETTE[p], roughness: 0.88 }
         ), build);
@@ -105,7 +129,7 @@ export function makePaints() {
       return m;
     };
   };
-  return { make, dispose: () => jaali.dispose() };
+  return { make, dispose: () => { jaali.dispose(); water.dispose(); } };
 }
 
 const SHAPES: Record<Shape, () => BufferGeometry> = {
@@ -122,6 +146,7 @@ export class Kit {
   private mats: (p: Paint) => MeshStandardMaterial;
   private trash: { dispose(): void }[] = [];
   private labels: MeshBasicMaterial[] = [];
+  private movers: { g: Group; dir: 1 | -1; x0: number; x1: number; speed: number; phase: number }[] = [];
 
   constructor(paints: Paints, private top: number) {
     this.mats = paints.make(this.build);
@@ -167,6 +192,65 @@ export class Kit {
     this.put('box', p, at(-0.2, 1.6, 0), [2.1, 0.1, 1.5], [0, ry, 0], 0.03);
     for (const [dx, dz] of [[-1.35, 0.8], [1.35, 0.8], [-1.35, -0.8], [1.35, -0.8]]) {
       this.put('box', 'person', at(dx, 0.34, dz), [0.68, 0.68, 0.24], [0, ry, 0], 0.03);
+    }
+  }
+
+  palm(x: number, z: number, h = 5.6) {
+    this.post('bark', x, 0, z, 0.17, h);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + x;
+      this.put('box', i % 2 ? 'tree' : 'hedge', [x + Math.cos(a) * 1.05, h - 0.15, z - Math.sin(a) * 1.05], [2.4, 0.09, 0.55], [0, a, -0.36], 0.1);
+    }
+  }
+  streetLamp(x: number, z: number) {
+    this.post('slate', x, 0, z, 0.1, 5.2);
+    this.block('slate', x - 0.06, 5.1, z, 0.12, 0.12, 1.3, 0.1);
+    this.block('lamp', x - 0.22, 4.96, z + 1, 0.44, 0.16, 0.55, 0.1);
+  }
+
+  /** a car that keeps driving along the road; it casts no shadow, so the shadows need no redraw */
+  traffic(p: Paint, z: number, dir: 1 | -1, x0: number, x1: number, speed: number, phase: number) {
+    const g = new Group();
+    const geo = new BoxGeometry(1, 1, 1);
+    this.trash.push(geo);
+    const part = (paint: Paint, at: Vec3, size: Vec3) => {
+      const mat = new MeshStandardMaterial({ color: PALETTE[paint as keyof typeof PALETTE], roughness: 0.6 });
+      const m = new Mesh(geo, mat);
+      m.position.set(...at);
+      m.scale.set(...size);
+      g.add(m);
+      this.trash.push(mat);
+    };
+    part(p, [0, 0.72, 0], [4.3, 0.72, 1.8]);
+    part('slate', [-0.2 * dir, 1.3, 0], [2.3, 0.55, 1.55]);
+    part(p, [-0.2 * dir, 1.6, 0], [2.1, 0.1, 1.5]);
+    for (const dx of [-1.35, 1.35]) for (const dz of [-0.8, 0.8]) part('person', [dx, 0.34, dz], [0.68, 0.68, 0.24]);
+    g.position.set(x0 + (x1 - x0) * phase, 0, z);
+    this.group.add(g);
+    this.movers.push({ g, dir, x0, x1, speed, phase });
+  }
+
+  /** move the traffic to where it is at `t` seconds */
+  tick(t: number) {
+    const ripple = this.mats('water').map;
+    if (ripple) ripple.offset.set((t * 0.025) % 1, (t * 0.04) % 1);
+    for (const m of this.movers) {
+      const len = m.x1 - m.x0;
+      const u = (((m.phase + (m.dir * m.speed * t) / len) % 1) + 1) % 1;
+      m.g.position.x = m.x0 + u * len;
+      // ease in and out at the ends of the road, so no car pops into view
+      m.g.scale.setScalar(Math.max(0.001, Math.min(1, u / 0.05, (1 - u) / 0.05)));
+      m.g.visible = this.build.value > 0.4;
+    }
+  }
+
+  /** glass and water pick up a soft reflection of the sky; everything else stays matte */
+  reflect(env: Texture) {
+    for (const p of ['glass', 'dim', 'water'] as const) {
+      const m = this.mats(p);
+      m.envMap = env;
+      m.envMapIntensity = p === 'water' ? 0.5 : 0.35;
+      m.needsUpdate = true;
     }
   }
 

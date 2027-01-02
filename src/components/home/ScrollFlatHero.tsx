@@ -150,7 +150,7 @@ export default function ScrollFlatHero({ tour, projectName, fallback, facts }: {
 
         <div className="absolute inset-x-0 bottom-dock flex items-center justify-between gap-6 px-5 py-5 text-[16px] font-semibold text-white md:px-10 lg:px-14">
           <span role="status">{status === 'ready' ? 'Scroll to walk' : 'Preparing the 3D flat'}</span>
-          <a href="#details" onClick={skip} className="py-2 underline underline-offset-4 lg:mr-16">Skip to price and details</a>
+          <a href="#details" onClick={skip} className="py-2 underline underline-offset-4 lg:mr-16">Skip to details</a>
         </div>
         <div aria-hidden className="absolute right-0 top-0 h-full w-1 bg-white/25">
           <div data-rail className="h-full w-full origin-top scale-y-0 bg-rust" />

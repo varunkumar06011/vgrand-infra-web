@@ -10,7 +10,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Our Projects | Flats & Apartments in Ongole | V Grand Infra',
   description: 'Explore V Grand Infra projects in Ongole and Koppolu: Elite Homes 3 BHK gated community (RERA P08440065656), Tripura 2 BHK flats and V Grand Healthcare.',
-  keywords: 'projects in ongole, elite homes ongole, tripura flats koppolu, gated community koppolu, 3bhk ongole price, rera flats ongole',
+  keywords: 'projects in ongole, elite homes ongole, tripura flats koppolu, gated community koppolu, 3bhk flats ongole, rera flats ongole',
   alternates: { canonical: 'https://vgrandgroup.com/projects' },
 };
 

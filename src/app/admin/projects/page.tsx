@@ -27,7 +27,6 @@ interface Project {
   description?: string;
   area?: string;
   handover?: string;
-  starting_price?: string;
   rera?: string;
   highlights?: string[] | string;
   amenities?: string[] | string;
@@ -270,7 +269,6 @@ export default function ProjectsManagement() {
     description: '',
     area: '',
     handover: '',
-    starting_price: '',
     rera: '',
     highlights: '', // will be comma separated
     amenities: '',  // will be comma separated
@@ -310,7 +308,6 @@ export default function ProjectsManagement() {
       payload.append('description', formData.description);
       payload.append('area', formData.area);
       payload.append('handover', formData.handover);
-      payload.append('starting_price', formData.starting_price);
       payload.append('rera', formData.rera);
       
       const highlightsArray = formData.highlights.split(',').map(h => h.trim()).filter(h => h);
@@ -337,7 +334,7 @@ export default function ProjectsManagement() {
       setEditingProject(null);
       setFormData({ 
         name: '', type: '', location: '', status: 'Ongoing', 
-        description: '', area: '', handover: '', starting_price: '', rera: '',
+        description: '', area: '', handover: '', rera: '',
         highlights: '', amenities: '',
         images: [], brochure: null 
       });
@@ -360,7 +357,6 @@ export default function ProjectsManagement() {
       description: project.description || '',
       area: project.area || '',
       handover: project.handover || '',
-      starting_price: project.starting_price || '',
       rera: project.rera || '',
       highlights: Array.isArray(project.highlights) ? project.highlights.join(', ') : (project.highlights || ''),
       amenities: Array.isArray(project.amenities) ? project.amenities.join(', ') : (project.amenities || ''),
@@ -441,7 +437,7 @@ export default function ProjectsManagement() {
               setEditingProject(null);
               setFormData({ 
                 name: '', type: '', location: '', status: 'Ongoing', 
-                description: '', area: '', handover: '', starting_price: '', rera: '',
+                description: '', area: '', handover: '', rera: '',
                 highlights: '', amenities: '',
                 images: [], brochure: null 
               });
@@ -521,17 +517,7 @@ export default function ProjectsManagement() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-2">Starting Price</label>
-                  <input 
-                    type="text" 
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" 
-                    placeholder="e.g., ₹76 Lakhs"
-                    value={formData.starting_price}
-                    onChange={(e) => setFormData({...formData, starting_price: e.target.value})}
-                  />
-                </div>
+              <div className="grid gap-4">
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2">RERA No.</label>
                   <input 

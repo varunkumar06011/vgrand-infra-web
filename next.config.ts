@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       { source: '/group', destination: '/', permanent: false },
       { source: '/restaurant/:town*', destination: '/', permanent: false },
       { source: '/hospital/:town*', destination: '/projects/v-grand-healthcare', permanent: true },
+      // the calculator was removed along with all prices
+      { source: '/emi-calculator', destination: '/', permanent: false },
       // the live address of the Tripura page
       { source: '/projects/tripura', destination: '/projects/v-grand-tripura', permanent: true },
     ];

@@ -13,7 +13,6 @@ import { hasWalkthrough } from '@/data/tours';
 import { getAdminClient } from '@/lib/supabaseAdmin';
 import { mergeProjects } from '@/lib/mergeProjects';
 import { renderSafeHtml } from '@/lib/safeHtml';
-import { splitPrice } from '@/lib/price';
 import { SITE_WHATSAPP_NUMBER } from '@/lib/site';
 
 // Served ready-made and refreshed in the background at most once a minute.
@@ -24,7 +23,7 @@ export const metadata = { alternates: { canonical: 'https://vgrandgroup.com' } }
 const faqs = [
   {
     q: 'Is it safe to invest in Ongole real estate in 2026?',
-    a: 'Absolutely. With <strong>Ongole property price trends 2026</strong> showing steady growth, especially near the NH-16 highway, investing in <strong>RERA approved projects in Ongole</strong> is a high-yield opportunity. The development of industrial corridors makes the <strong>Prakasam district</strong> a prime location for long-term real estate investment.',
+    a: 'Absolutely. With steady growth, especially near the NH-16 highway, investing in <strong>RERA approved projects in Ongole</strong> is a high-yield opportunity. The development of industrial corridors makes the <strong>Prakasam district</strong> a prime location for long-term real estate investment.',
   },
   {
     q: 'How to choose a builder in Ongole for premium flats?',
@@ -32,7 +31,7 @@ const faqs = [
   },
   {
     q: 'What are the best areas to buy flats in Ongole?',
-    a: 'Koppolu and areas adjacent to the NH-16 highway are currently the <strong>best areas to buy flats in Ongole</strong> due to their connectivity and infrastructure growth. Our projects offer <strong>premium lifestyle apartments</strong> and <strong>gated community flats under 30 lakhs</strong> in these high-appreciation zones.',
+    a: 'Koppolu and areas adjacent to the NH-16 highway are currently the <strong>best areas to buy flats in Ongole</strong> due to their connectivity and infrastructure growth. Our projects offer <strong>premium lifestyle apartments</strong> in these high-appreciation zones.',
   },
   {
     q: 'Are there affordable apartments in Ongole for middle class families?',
@@ -44,7 +43,6 @@ const values = [
   { title: 'Eco-friendly housing', body: 'We focus on building <strong>eco-friendly housing projects in Ongole</strong> with sustainable practices and green spaces.' },
   { title: 'Trusted infrastructure', body: 'As a premier <strong>infrastructure company in Ongole</strong>, we make sure our buildings exceed standard engineering norms.' },
   { title: 'Modern gated community', body: 'Each project is a <strong>modern gated community with security in Ongole</strong>, offering peace of mind for families.' },
-  { title: 'EMI and finance', body: 'We provide <strong>low cost flats in Ongole with EMI options</strong>, so your dream home can fit your budget.' },
 ];
 
 const numbers = [
@@ -55,9 +53,8 @@ const numbers = [
 ];
 
 const nextFloors = [
-  { floor: '6', title: 'EMI calculator', body: 'Work out the monthly instalment.', href: '/emi-calculator' },
-  { floor: '5', title: 'Approvals and RERA', body: 'Registration details for every project.', href: '/approvals' },
-  { floor: '7', title: 'Book a site visit', body: 'Walk the site with our team.', href: '/site-visit' },
+  { title: 'Approvals and RERA', body: 'Registration details for every project.', href: '/approvals' },
+  { title: 'Book a site visit', body: 'Walk the site with our team.', href: '/site-visit' },
 ];
 
 const STILL: Record<string, string> = {
@@ -90,12 +87,10 @@ export default async function Home() {
           slug: p.slug, name: p.name, still: STILL[p.slug],
           line: `${p.type} in ${p.location}`,
           facts: [
-            { label: 'Price', value: splitPrice(p.startingPrice).main },
             { label: 'Area', value: p.area },
             { label: 'Handover', value: p.handover },
             { label: 'Status', value: p.status },
           ].filter((f) => f.value),
-          note: splitPrice(p.startingPrice).note,
           walk: hasWalkthrough(p.slug),
         });
 
@@ -103,13 +98,12 @@ export default async function Home() {
     .filter((p: any) => STILL[p.slug])
     .map((p: any) => {
       const hospital = p.slug === 'v-grand-healthcare';
-      const price = splitPrice(p.startingPrice).main;
       const real = (v?: string) => (v && !/coming soon|to be announced|contact for/i.test(v) ? v : '');
       return {
         slug: p.slug,
         name: p.name,
         line: `${p.type}, ${p.location}`,
-        facts: hospital ? [real(p.status)].filter(Boolean) : [real(price), real(p.status), real(p.handover) ? `Handover ${p.handover}` : ''].filter(Boolean),
+        facts: hospital ? [real(p.status)].filter(Boolean) : [real(p.status), real(p.handover) ? `Handover ${p.handover}` : ''].filter(Boolean),
         image: p.image,
         alt: hospital ? `Artist's impression of ${p.name}` : `${p.name}, ${p.location}`,
       };
@@ -161,7 +155,7 @@ export default async function Home() {
                 V Grand Infra, led by T. Vinod Kumar, has grown into one of the <strong>top real estate developers in Ongole</strong>. Built on 25+ years of cross-industry expertise, we are the preferred choice for families who want <strong>high quality construction in Ongole</strong>.
               </p>
               <p className="mt-5 max-w-[60ch] text-[18px]">
-                Our mission is to deliver premium <strong>residential projects in Ongole</strong> at honest prices, starting with <strong>Elite Homes</strong>, the first gated community in Koppolu near the NH-16 highway. As <strong>trusted builders in Ongole</strong>, we put structural integrity and long-term value first in every home.
+                Our mission is to deliver premium <strong>residential projects in Ongole</strong>, starting with <strong>Elite Homes</strong>, the first gated community in Koppolu near the NH-16 highway. As <strong>trusted builders in Ongole</strong>, we put structural integrity and long-term value first in every home.
               </p>
               <Link href="/about" className="btn btn-dark mt-9">Read our story</Link>
             </div>
@@ -216,12 +210,11 @@ export default async function Home() {
       {/* The other floors people usually want next */}
       <section className="section">
         <div className="container-x">
-          <h2 className="max-w-[18ch]">Take the lift to</h2>
+          <h2 className="max-w-[18ch]">Plan your visit</h2>
           <ul className="mt-10 border-t border-night">
             {nextFloors.map((t) => (
               <li key={t.href} className="border-b border-night/25">
                 <Link href={t.href} className="group flex items-center gap-5 py-6 md:gap-8 md:py-8">
-                  <span aria-hidden className="floor h-14 w-14 text-[24px] transition-colors group-hover:border-rust group-hover:bg-rust group-hover:text-white md:h-[72px] md:w-[72px] md:text-[32px]">{t.floor}</span>
                   <span className="grid flex-1 gap-1 md:grid-cols-[1fr_1fr] md:items-baseline md:gap-8">
                     <span className="text-[22px] font-semibold leading-tight [font-stretch:112%] md:text-[34px]">{t.title}</span>
                     <span className="text-[17px] md:text-[18px]">{t.body}</span>

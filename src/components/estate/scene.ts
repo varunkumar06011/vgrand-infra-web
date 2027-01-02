@@ -1,7 +1,8 @@
 import {
   Color, DirectionalLight, HemisphereLight, Mesh, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry,
-  Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer,
+  PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { eliteHomes, healthcare, tripura } from './buildings';
 import { makePaints, type Kit } from './kit';
 
@@ -27,12 +28,12 @@ export type View = {
   down: number;
 };
 
-export const START_VIEW: View = { at: 0, yaw: -40, pitch: 11, zoom: 1, hour: 8.4, build0: 0, build1: 0, build2: 0, right: 0.17, down: 0.16 };
+export const START_VIEW: View = { at: 0, yaw: -40, pitch: 16, zoom: 1, hour: 8.4, build0: 0, build1: 0, build2: 0, right: 0.17, down: 0.16 };
 
 const GAP = 170;
 /** middle of each model, and how wide it looks from the front quarter */
 const STATIONS = [
-  { x: 15, y: 8.2, z: -3, span: 63 },
+  { x: 13, y: 7, z: -10, span: 68 },
   { x: 13.5, y: 11, z: -3, span: 50 },
   { x: 1, y: 15, z: -4, span: 80 },
 ];
@@ -58,6 +59,10 @@ export class EstateScene {
   private sky = new HemisphereLight('#fff', '#ccc', 1.2);
   private paints = makePaints();
   private kits: Kit[];
+  private env: WebGLRenderTarget;
+  /** seconds of traffic and water played so far */
+  private life = 0;
+  private lastLife = 0;
   private raf = 0;
   private last = '';
   private pointer = { x: 0, y: 0 };
@@ -83,6 +88,12 @@ export class EstateScene {
     mount.appendChild(r.domElement);
 
     this.kits = [eliteHomes(this.paints), tripura(this.paints), healthcare(this.paints)];
+    const pmrem = new PMREMGenerator(r);
+    const room = new RoomEnvironment();
+    this.env = pmrem.fromScene(room, 0.04);
+    room.dispose();
+    pmrem.dispose();
+    this.kits.forEach((k) => k.reflect(this.env.texture));
     this.kits.forEach((k, i) => { k.group.position.x = i * GAP; this.scene.add(k.group); });
 
     this.sun.castShadow = true;
@@ -129,6 +140,12 @@ export class EstateScene {
       this.raf = requestAnimationFrame(tick);
       this.lean.x += (this.pointer.x - this.lean.x) * 0.06;
       this.lean.y += (this.pointer.y - this.lean.y) * 0.06;
+      // traffic and water move at a modest rate, which is plenty for things this small
+      const now = performance.now();
+      if (now - this.lastLife >= (this.small ? 41 : 32)) {
+        this.life += Math.min(0.1, (now - this.lastLife) / 1000);
+        this.lastLife = now;
+      }
       this.draw();
     };
     tick();
@@ -137,7 +154,7 @@ export class EstateScene {
 
   draw(force = false) {
     const v = this.view;
-    const key = [v.at, v.yaw, v.pitch, v.zoom, v.hour, v.build0, v.build1, v.build2, v.right, v.down, this.lean.x, this.lean.y].map((n) => n.toFixed(3)).join();
+    const key = [this.life, v.at, v.yaw, v.pitch, v.zoom, v.hour, v.build0, v.build1, v.build2, v.right, v.down, this.lean.x, this.lean.y].map((n) => n.toFixed(3)).join();
     if (!force && key === this.last) return;
     this.last = key;
     this.apply();
@@ -163,7 +180,7 @@ export class EstateScene {
     cam.position.set(cx + Math.sin(yaw) * Math.cos(pitch) * dist, cy + Math.sin(pitch) * dist, cz + Math.cos(yaw) * Math.cos(pitch) * dist);
     cam.lookAt(cx, cy, cz);
     // text sits on the left on wide screens and underneath on phones: slide the picture out of its way
-    if (tall) cam.setViewOffset(this.w, this.h, 0, this.h * 0.2, this.w, this.h);
+    if (tall) cam.setViewOffset(this.w, this.h, 0, this.h * 0.27, this.w, this.h);
     else cam.setViewOffset(this.w, this.h, -this.w * v.right, -this.h * v.down, this.w, this.h);
     cam.near = Math.max(5, dist - 160); cam.far = dist + 420;
     cam.updateProjectionMatrix();
@@ -188,6 +205,7 @@ export class EstateScene {
       k.build.value = bv;
       k.setLabels(clamp01((bv - 0.86) / 0.14));
       k.setNight(night);
+      k.tick(this.life);
       k.group.visible = Math.abs(v.at - n) < 0.98;
     });
 
@@ -205,6 +223,7 @@ export class EstateScene {
     this.stop();
     this.kits.forEach((k) => k.dispose());
     this.paints.dispose();
+    this.env.dispose();
     this.floor.geometry.dispose();
     (this.floor.material as ShadowMaterial).dispose();
     this.renderer.dispose();

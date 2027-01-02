@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { getAdminClient } from '@/lib/supabaseAdmin';
 import { projects as staticProjects } from '@/data/projects';
+import { withoutPrices } from '@/lib/withoutPrices';
 import { projectImage } from '@/lib/mergeProjects';
 
 /**
@@ -15,10 +16,10 @@ export const getProject = cache(async (slug: string) => {
     if (data && !error) {
       return {
         ...data,
+        starting_price: undefined,
         image: projectImage(data.slug, data.images?.[0] || '/images/ban-a.webp'),
-        startingPrice: data.starting_price || 'Contact for details',
         brochure: data.brochure_url || '',
-        highlights: data.highlights || [],
+        highlights: withoutPrices(data.highlights),
         amenities: data.amenities || [],
         specs: data.specs || {},
         fromDb: true as const,

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { floors, navProjects } from '@/data/nav';
 import Logo from './Logo';
+import FooterSkyline from './FooterSkyline';
 import {
-  SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_EMAIL, SITE_ADDRESS_LINES, SITE_MAPS_URL, SITE_INSTAGRAM, SITE_FACEBOOK, SITE_HOURS,
+  SITE_PHONE_DISPLAY, SITE_PHONE_TEL, SITE_EMAIL, SITE_ADDRESS_LINES, SITE_MAPS_URL, SITE_INSTAGRAM, SITE_FACEBOOK, SITE_HOURS, SITE_WHATSAPP_NUMBER,
 } from '@/lib/site';
 
 const a = 'transition-colors hover:text-timber-300';
@@ -10,7 +11,22 @@ const a = 'transition-colors hover:text-timber-300';
 export default function Footer() {
   return (
     <footer className="on-night bg-night-900 pb-dock pl-rail text-white">
-      <div className="container-x pb-10 pt-16 md:pt-24">
+      {/* the three projects, lit for the evening */}
+      <div className="bg-[linear-gradient(180deg,#121430_0%,#262a52_100%)] pt-16 md:pt-24">
+        <div className="container-x flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="max-w-[14ch]">Come and see it on site</h2>
+            <p className="mt-4 max-w-[46ch] text-[18px] text-white/85">Walk the floors, check the materials and meet the team in Koppolu.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/site-visit" className="btn btn-primary">Book a site visit</Link>
+            <a href={`https://wa.me/${SITE_WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline">WhatsApp us</a>
+          </div>
+        </div>
+        <div className="container-x mt-10 !px-0 md:!px-10 lg:!px-14"><FooterSkyline /></div>
+      </div>
+
+      <div className="container-x pb-10 pt-12 md:pt-16">
         <a href={`tel:${SITE_PHONE_TEL}`} className={`inline-block text-[clamp(34px,6.6vw,100px)] font-semibold leading-none tracking-tight tabular-nums [font-stretch:116%] ${a}`}>
           {SITE_PHONE_DISPLAY}
         </a>
@@ -23,11 +39,11 @@ export default function Footer() {
             <p className="mt-4">RERA registered developer. <Link href="/approvals" className="underline underline-offset-4 hover:text-timber-300">View registrations</Link></p>
           </div>
           <div>
-            <h3 className="!text-[19px]">Floors</h3>
+            <h3 className="!text-[19px]">Pages</h3>
             <ul className="mt-4 grid gap-1">
               {floors.map((f) => (
                 <li key={f.href}>
-                  <Link href={f.href} className={`flex gap-4 py-2 ${a}`}><span aria-hidden className="w-4 tabular-nums">{f.floor}</span>{f.name}</Link>
+                  <Link href={f.href} className={`block py-2 ${a}`}>{f.name}</Link>
                 </li>
               ))}
             </ul>

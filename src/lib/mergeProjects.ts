@@ -24,8 +24,8 @@ export const projectImage = (slug: string, fallback: string) => IMAGE[slug] ?? f
 export function mergeProjects(dbProjects: any[] | null | undefined) {
   const fromDb = (dbProjects ?? []).filter((p: any) => !UNLISTED.includes(p.slug)).map((p: any) => ({
     ...p,
+    starting_price: undefined,
     image: projectImage(p.slug, p.images?.[0] || p.image || '/images/ban-a.webp'),
-    startingPrice: p.starting_price || p.startingPrice || 'Contact for details',
     description: p.description || 'Premium residential project by V Grand Infra.',
   }));
 
