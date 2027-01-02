@@ -14,8 +14,8 @@ Everything visual comes from the three projects.
 
 **Motion**: GSAP only on public pages, and only with a reason.
 - Home: the scale model (`src/components/estate`), driven by scroll. One set piece; keep everything around it still.
-- Menu: the highlight slides to the entry you point at; on phones two panels close and open (`LiftMenu.tsx`).
-- Page change: the new page slides in from the menu side (`RouteHandler.tsx`).
+- Menu: a lift. On a page change the car's doors shut, it rides to the new entry and the doors open; on phones two panels close and open (`LiftMenu.tsx`). Home is at the bottom.
+- Page change: the new page comes down into view when riding up, and up when riding down (`RouteHandler.tsx`).
 - Pictures: timber slats turn open once (`ui/LouvreImage.tsx`). Floor plan grows into a model (`walkthrough/PlanModel.tsx`).
 - With reduced motion, data saver or no WebGL, the home page shows stills from `public/images/model`.
 

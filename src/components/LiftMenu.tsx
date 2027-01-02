@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Mail, Menu, Phone, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Mail, Menu, Phone, X } from 'lucide-react';
 import EnquireModal from './EnquireModal';
 import Logo from './Logo';
 import WhatsAppButton from './whatsapp/WhatsAppButton';
@@ -62,14 +62,38 @@ export default function LiftMenu() {
   /* ---------------- the car on the shaft ---------------- */
   const shaft = useRef<HTMLOListElement>(null);
   const car = useRef<HTMLDivElement>(null);
+  const trip = useRef<gsap.core.Timeline | null>(null);
   const placed = useRef(false);
 
+  /** The doors shut, the car travels (longer for more floors), settles, and the doors open. */
   const ride = useCallback((href: string | undefined, instant = false) => {
+    const box = car.current;
+    if (!box) return;
+    const q = gsap.utils.selector(box);
     const el = href ? shaft.current?.querySelector<HTMLElement>(`[data-floor="${href}"]`) : null;
-    if (!car.current) return;
-    if (!el) { gsap.to(car.current, { autoAlpha: 0, duration: 0.2 }); return; }
-    const calm = !window.matchMedia(MOTION_OK).matches;
-    gsap.to(car.current, { y: el.offsetTop, height: el.offsetHeight, autoAlpha: 1, duration: instant || calm ? 0 : 0.55, ease: 'power3.inOut', overwrite: true });
+    trip.current?.kill();
+    gsap.set(q('[data-arrow]'), { autoAlpha: 0 });
+    if (!el) { gsap.to(box, { autoAlpha: 0, duration: 0.2 }); gsap.set(q('[data-leaf]'), { scaleX: 0 }); return; }
+    const to = { y: el.offsetTop, height: el.offsetHeight, autoAlpha: 1 };
+    const from = Number(gsap.getProperty(box, 'y'));
+    const far = to.y - from;
+    if (instant || !window.matchMedia(MOTION_OK).matches || Math.abs(far) < 2) {
+      gsap.set(box, to);
+      gsap.set(q('[data-leaf]'), { scaleX: 0 });
+      return;
+    }
+    const time = 0.45 + 0.17 * Math.abs(far / el.offsetHeight);
+    const arrow = q(far < 0 ? '[data-arrow="up"]' : '[data-arrow="down"]');
+    trip.current = gsap.timeline()
+      .set(box, { autoAlpha: 1 })
+      .to(q('[data-leaf]'), { scaleX: 1, duration: 0.22, ease: 'power2.in' })
+      .set(arrow, { autoAlpha: 1 })
+      .to(box, { y: to.y, height: to.height, duration: time, ease: 'power2.inOut' })
+      .set(arrow, { autoAlpha: 0 })
+      // the little bounce of a car coming to rest on its cable
+      .to(box, { y: to.y + Math.sign(far) * 5, duration: 0.09, ease: 'sine.out' })
+      .to(box, { y: to.y, duration: 0.14, ease: 'sine.inOut' })
+      .to(q('[data-leaf]'), { scaleX: 0, duration: 0.34, ease: 'power2.out' });
   }, []);
 
   useEffect(() => {
@@ -138,9 +162,23 @@ export default function LiftMenu() {
         <Link href="/" aria-label="V Grand Infra, home" className="grid h-[104px] shrink-0 place-items-center overflow-hidden">
           <Logo size={92} />
         </Link>
-        <nav aria-label="Main" className="relative min-h-0 flex-1" onMouseLeave={() => ride(here?.href)}>
-          <ol ref={shaft} className="relative flex h-full flex-col justify-start">
-            <div ref={car} aria-hidden className="absolute inset-x-0 top-0 bg-rust opacity-0" />
+        <nav aria-label="Main" className="relative min-h-0 flex-1">
+          {/* the shaft: guide rails, and the car hanging from its cable */}
+          <div aria-hidden className="absolute inset-0 overflow-hidden">
+            <span className="absolute inset-y-0 left-[5px] w-px bg-white/15" />
+            <span className="absolute inset-y-0 right-[5px] w-px bg-white/15" />
+            <div ref={car} className="invisible absolute inset-x-0 top-0">
+              <span className="absolute bottom-full left-1/2 h-screen w-px -translate-x-1/2 bg-timber/30" />
+              <span className="absolute inset-0 overflow-hidden border-y-2 border-timber-300 bg-rust">
+                <span data-leaf className="absolute inset-y-0 left-0 w-1/2 origin-left scale-x-0 border-r border-night/40 bg-rust-600" />
+                <span data-leaf className="absolute inset-y-0 right-0 w-1/2 origin-right scale-x-0 border-l border-night/40 bg-rust-600" />
+              </span>
+              <span data-arrow="up" className="invisible absolute inset-x-0 top-0.5 grid place-items-center text-timber-300"><ChevronUp size={16} /></span>
+              <span data-arrow="down" className="invisible absolute inset-x-0 bottom-0.5 grid place-items-center text-timber-300"><ChevronDown size={16} /></span>
+            </div>
+          </div>
+          {/* ground floor at the bottom, so that moving on through the site rides upwards */}
+          <ol ref={shaft} className="relative flex h-full flex-col-reverse justify-start">
             {floors.map((f) => {
               const active = here?.href === f.href;
               const corridor = f.href === '/projects' ? projectLinks : f.href === '/construction-updates' ? galleryLinks : [];
@@ -149,11 +187,10 @@ export default function LiftMenu() {
                   key={f.href}
                   data-floor={f.href}
                   className="group relative min-h-0 max-h-[64px] flex-1"
-                  onMouseEnter={() => { ride(f.href); if (f.href === '/construction-updates') gallery.load(); }}
-                  onFocus={() => { ride(f.href); if (f.href === '/construction-updates') gallery.load(); }}
-                  onBlur={() => ride(here?.href)}
+                  onMouseEnter={() => { if (f.href === '/construction-updates') gallery.load(); }}
+                  onFocus={() => { if (f.href === '/construction-updates') gallery.load(); }}
                 >
-                  <Link href={f.href} aria-current={active ? 'page' : undefined} className="flex h-full items-center justify-center px-1.5 text-center text-[15px] font-semibold leading-tight !outline-offset-[-4px]">
+                  <Link href={f.href} aria-current={active ? 'page' : undefined} className={`flex h-full items-center justify-center px-1.5 text-center text-[15px] font-semibold leading-tight !outline-offset-[-4px] transition-colors ${active ? '' : 'hover:bg-white/10'}`}>
                     {f.name}
                   </Link>
                   <Corridor links={corridor} />
