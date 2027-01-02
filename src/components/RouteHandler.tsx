@@ -1,15 +1,25 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import type Lenis from 'lenis';
-import { ScrollTrigger } from '@/lib/gsap';
+import { MOTION_OK, ScrollTrigger } from '@/lib/gsap';
 
-/** On a page change, start at the top and re-measure the scroll-linked animations. */
+/** On a page change, start at the top, slide the new page in and re-measure the scroll-linked animations. */
 export default function RouteHandler() {
   const pathname = usePathname();
+  const shown = useRef(pathname);
 
   useEffect(() => {
+    // not on the first load, only when moving from one page to another
+    if (shown.current !== pathname && window.matchMedia(MOTION_OK).matches) {
+      document.querySelector('main')?.animate(
+        [{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    }
+    shown.current = pathname;
+
     // Through Lenis, so its own scroll position resets too; a bare scrollTo gets overridden next frame.
     const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
     if (!window.location.hash) {

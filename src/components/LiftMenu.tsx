@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronsUpDown, Mail, Phone, X } from 'lucide-react';
+import { Mail, Menu, Phone, X } from 'lucide-react';
 import EnquireModal from './EnquireModal';
 import Logo from './Logo';
 import WhatsAppButton from './whatsapp/WhatsAppButton';
@@ -139,7 +139,7 @@ export default function LiftMenu() {
           <Logo size={92} />
         </Link>
         <nav aria-label="Main" className="relative min-h-0 flex-1" onMouseLeave={() => ride(here?.href)}>
-          <ol ref={shaft} className="relative flex h-full flex-col-reverse justify-start">
+          <ol ref={shaft} className="relative flex h-full flex-col justify-start">
             <div ref={car} aria-hidden className="absolute inset-x-0 top-0 bg-rust opacity-0" />
             {floors.map((f) => {
               const active = here?.href === f.href;
@@ -148,14 +148,13 @@ export default function LiftMenu() {
                 <li
                   key={f.href}
                   data-floor={f.href}
-                  className="group relative min-h-0 max-h-[78px] flex-1"
+                  className="group relative min-h-0 max-h-[64px] flex-1"
                   onMouseEnter={() => { ride(f.href); if (f.href === '/construction-updates') gallery.load(); }}
                   onFocus={() => { ride(f.href); if (f.href === '/construction-updates') gallery.load(); }}
                   onBlur={() => ride(here?.href)}
                 >
-                  <Link href={f.href} aria-current={active ? 'page' : undefined} className="flex h-full flex-col items-center justify-center gap-1 !outline-offset-[-4px]">
-                    <span aria-hidden className="text-[21px] font-semibold leading-none tabular-nums [font-stretch:120%]">{f.floor}</span>
-                    <span className="text-[14px] font-medium leading-none">{f.name}</span>
+                  <Link href={f.href} aria-current={active ? 'page' : undefined} className="flex h-full items-center justify-center px-1.5 text-center text-[15px] font-semibold leading-tight !outline-offset-[-4px]">
+                    {f.name}
                   </Link>
                   <Corridor links={corridor} />
                 </li>
@@ -185,9 +184,8 @@ export default function LiftMenu() {
           aria-label={`Menu. You are on ${here?.name ?? 'this page'}`}
           className="flex min-w-0 flex-1 items-center gap-2.5 px-2 text-left"
         >
-          <span className="floor h-9 w-9 text-[17px]" aria-hidden>{here?.floor ?? 'G'}</span>
+          <Menu size={24} className="shrink-0" aria-hidden />
           <span className="min-w-0 truncate text-[17px] font-semibold">Menu</span>
-          <ChevronsUpDown size={18} className="hidden shrink-0 text-white/80 min-[360px]:block" aria-hidden />
         </button>
         <a href={`tel:${SITE_PHONE_TEL}`} aria-label={`Call ${SITE_PHONE_DISPLAY}`} className="grid w-[52px] shrink-0 place-items-center border-l border-white/15 transition-colors hover:bg-night-700"><Phone size={22} aria-hidden /></a>
         <WhatsAppButton variant="dock" phoneNumber={SITE_WHATSAPP_NUMBER} />
@@ -204,7 +202,7 @@ export default function LiftMenu() {
               <button data-first type="button" onClick={openDoors} aria-label="Close menu" className="floor h-12 w-12"><X size={22} /></button>
             </div>
             <nav aria-label="Main" className="mt-auto pt-4">
-              <ol className="flex flex-col-reverse">
+              <ol className="flex flex-col">
                 {floors.map((f) => {
                   const active = here?.href === f.href;
                   return (
@@ -213,13 +211,12 @@ export default function LiftMenu() {
                         href={f.href}
                         aria-current={active ? 'page' : undefined}
                         onClick={() => { if (active) openDoors(); }}
-                        className="flex items-center gap-4 py-[7px]"
+                        className="flex items-center py-[7px]"
                       >
-                        <span aria-hidden className={`floor h-10 w-10 text-[18px] ${active ? '!border-rust bg-rust' : ''}`}>{f.floor}</span>
-                        <span className="text-[24px] font-semibold leading-none [font-stretch:112%]">{f.name}</span>
+                        <span className={`border-l-4 py-1 pl-3 text-[24px] font-semibold leading-none [font-stretch:112%] ${active ? 'border-rust' : 'border-transparent'}`}>{f.name}</span>
                       </Link>
                       {f.href === '/projects' && (
-                        <ul className="mb-1 ml-14 flex flex-wrap gap-x-5">
+                        <ul className="mb-1 ml-4 flex flex-wrap gap-x-5">
                           {projectLinks.map((p) => (
                             <li key={p.href}><Link href={p.href} className="block py-2 text-[16px] text-white/85 underline decoration-white/40 underline-offset-4">{p.name}</Link></li>
                           ))}

@@ -53,8 +53,8 @@ const numbers = [
 ];
 
 const nextFloors = [
-  { floor: '5', title: 'Approvals and RERA', body: 'Registration details for every project.', href: '/approvals' },
-  { floor: '7', title: 'Book a site visit', body: 'Walk the site with our team.', href: '/site-visit' },
+  { title: 'Approvals and RERA', body: 'Registration details for every project.', href: '/approvals' },
+  { title: 'Book a site visit', body: 'Walk the site with our team.', href: '/site-visit' },
 ];
 
 const STILL: Record<string, string> = {
@@ -210,12 +210,11 @@ export default async function Home() {
       {/* The other floors people usually want next */}
       <section className="section">
         <div className="container-x">
-          <h2 className="max-w-[18ch]">Take the lift to</h2>
+          <h2 className="max-w-[18ch]">Plan your visit</h2>
           <ul className="mt-10 border-t border-night">
             {nextFloors.map((t) => (
               <li key={t.href} className="border-b border-night/25">
                 <Link href={t.href} className="group flex items-center gap-5 py-6 md:gap-8 md:py-8">
-                  <span aria-hidden className="floor h-14 w-14 text-[24px] transition-colors group-hover:border-rust group-hover:bg-rust group-hover:text-white md:h-[72px] md:w-[72px] md:text-[32px]">{t.floor}</span>
                   <span className="grid flex-1 gap-1 md:grid-cols-[1fr_1fr] md:items-baseline md:gap-8">
                     <span className="text-[22px] font-semibold leading-tight [font-stretch:112%] md:text-[34px]">{t.title}</span>
                     <span className="text-[17px] md:text-[18px]">{t.body}</span>

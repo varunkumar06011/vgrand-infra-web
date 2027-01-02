@@ -39,11 +39,11 @@ export default function Footer() {
             <p className="mt-4">RERA registered developer. <Link href="/approvals" className="underline underline-offset-4 hover:text-timber-300">View registrations</Link></p>
           </div>
           <div>
-            <h3 className="!text-[19px]">Floors</h3>
+            <h3 className="!text-[19px]">Pages</h3>
             <ul className="mt-4 grid gap-1">
               {floors.map((f) => (
                 <li key={f.href}>
-                  <Link href={f.href} className={`flex gap-4 py-2 ${a}`}><span aria-hidden className="w-4 tabular-nums">{f.floor}</span>{f.name}</Link>
+                  <Link href={f.href} className={`block py-2 ${a}`}>{f.name}</Link>
                 </li>
               ))}
             </ul>
