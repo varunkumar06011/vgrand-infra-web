@@ -6,10 +6,10 @@ import { useEffect, useState } from 'react';
 type Item = { id: string; label: string };
 
 /**
- * Sticky bar of the page's sections, with the price and a visit button on the right.
+ * Sticky bar of the page's sections, with a visit button on the right.
  * Only sections that are actually on the page are listed, and the one in view is marked.
  */
-export default function SectionNav({ items, summary }: { items: Item[]; summary?: string }) {
+export default function SectionNav({ items }: { items: Item[] }) {
   const [present, setPresent] = useState<Item[]>([]);
   const [active, setActive] = useState('');
 
@@ -50,7 +50,6 @@ export default function SectionNav({ items, summary }: { items: Item[]; summary?
           ))}
         </ul>
         <div className="hidden shrink-0 items-center gap-5 lg:flex">
-          {summary && <span className="text-[16px] font-semibold tabular-nums">{summary}</span>}
           <Link href="/site-visit" className="btn btn-primary !min-h-0 !py-2">Book a visit</Link>
         </div>
       </div>

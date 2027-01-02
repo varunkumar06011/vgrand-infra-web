@@ -78,21 +78,17 @@ export async function POST(request: NextRequest) {
             break;
 
           case 'LOCATION':
-            await supabase.from('whatsapp_sessions').update({ location: text, step: 'BUDGET' }).eq('phone_number', phone);
-            await sendWhatsAppButtons(phone, "💰 *What is your budget?*", [
-              { id: 'b1', title: 'Under ₹40 Lakhs' },
-              { id: 'b2', title: '₹40L – ₹80L' },
-              { id: 'b3', title: '₹80 Lakhs+' }
-            ]);
-            break;
-
-          case 'BUDGET':
-            await supabase.from('whatsapp_sessions').update({ budget: text, step: 'TYPE' }).eq('phone_number', phone);
+            await supabase.from('whatsapp_sessions').update({ location: text, step: 'TYPE' }).eq('phone_number', phone);
             await sendWhatsAppButtons(phone, "🏘️ *What type of property are you looking for?*", [
               { id: 't1', title: '2 BHK' },
               { id: 't2', title: '3 BHK' },
               { id: 't3', title: 'Villa / Plot' }
             ]);
+            break;
+
+          // sessions that were waiting at the removed budget question
+          case 'BUDGET':
+            await startFlow(phone, supabase);
             break;
 
           case 'TYPE':
@@ -107,7 +103,6 @@ export async function POST(request: NextRequest) {
               phone: phone,
               whatsapp: phone,
               location: session.location,
-              budget: session.budget,
               property_type: session.property_type,
               source: 'WhatsApp',
               status: 'new'
@@ -117,7 +112,7 @@ export async function POST(request: NextRequest) {
             
             const agentPhone = process.env.AGENT_WHATSAPP_NUMBER;
             if (agentPhone) {
-              const agentMsg = `🔔 *New WhatsApp Lead!*\n\n👤 Name: ${text}\n📞 Phone: ${phone}\n📍 Location: ${session.location}\n💰 Budget: ${session.budget}\n🏠 Type: ${session.property_type}\n\n📊 View: ${process.env.NEXT_PUBLIC_SITE_URL}/admin/leads`;
+              const agentMsg = `🔔 *New WhatsApp Lead!*\n\n👤 Name: ${text}\n📞 Phone: ${phone}\n📍 Location: ${session.location}\n🏠 Type: ${session.property_type}\n\n📊 View: ${process.env.NEXT_PUBLIC_SITE_URL}/admin/leads`;
               await sendWhatsAppMessage(agentPhone, agentMsg);
             }
 

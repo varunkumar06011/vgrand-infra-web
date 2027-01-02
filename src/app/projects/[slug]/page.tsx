@@ -19,13 +19,11 @@ import PhotoStrip from '@/components/project/PhotoStrip';
 import { PROJECT_PHOTOS } from '@/data/projectPhotos';
 import { istDate } from '@/lib/istTime';
 import { amenityIcon } from '@/components/project/amenityIcon';
-import QuickEmi from '@/components/project/QuickEmi';
 import OtherProjects from '@/components/project/OtherProjects';
 import { PROJECT_FAQS } from '@/data/projectFaqs';
 import { mergeProjects } from '@/lib/mergeProjects';
 import { getFlatTour } from '@/data/flatTours';
 import { getProject } from '@/lib/getProject';
-import { splitPrice } from '@/lib/price';
 import { getAdminClient } from '@/lib/supabaseAdmin';
 import { SITE_WHATSAPP_NUMBER, SITE_PHONE_TEL } from '@/lib/site';
 
@@ -42,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     alternates: { canonical: `https://vgrandgroup.com/projects/${slug}` },
     title: `${project.name} | ${project.type} in ${project.location} | V Grand Infra`,
-    description: `Explore ${project.name}, a ${project.type} project in ${project.location} by V Grand Infra. RERA registered, quality construction and transparent pricing.`,
+    description: `Explore ${project.name}, a ${project.type} project in ${project.location} by V Grand Infra. RERA registered, quality construction and honest updates.`,
     keywords: `${project.name.toLowerCase()}, flats in ongole, apartments in ${project.location.toLowerCase()}, real estate in prakasam`,
   };
 }
@@ -108,11 +106,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const isHospital = slug === 'v-grand-healthcare';
   const faqs = PROJECT_FAQS[slug] ?? [];
   const navItems = [
-    { id: 'details', label: isHospital ? 'Overview' : 'Price' },
+    { id: 'details', label: isHospital ? 'Overview' : 'Details' },
     { id: 'walkthrough', label: '3D tour' },
     { id: 'photos', label: 'Photos' },
     { id: 'floor-plan', label: 'Floor plan' },
-    { id: 'emi', label: 'EMI' },
     { id: 'amenities', label: 'Amenities' },
     { id: 'specs', label: 'Specifications' },
     { id: 'updates', label: 'Site updates' },
@@ -120,11 +117,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     { id: 'location', label: 'Location' },
     { id: 'faq', label: 'FAQ' },
   ];
-  const navSummary = isHospital ? undefined : [splitPrice(project.startingPrice).main, project.handover && !/coming soon|to be announced/i.test(project.handover) ? `Handover ${project.handover}` : ''].filter(Boolean).join('  ·  ');
-  const priceLakhs = parseFloat(String(project.startingPrice).match(/₹\s*([\d.]+)\s*lakh/i)?.[1] ?? '');
   const others = mergeProjects(null).filter((p: any) => p.slug !== slug && p.slug !== 'v-grand-gateway');
-  const price = splitPrice(project.startingPrice);
-  const heroFacts = isHospital ? '' : [price.main, project.handover && !/coming soon|to be announced/i.test(project.handover) ? `Handover ${project.handover}` : '', hasRera ? `RERA ${project.rera}` : ''].filter(Boolean).join('  ·  ');
+  const heroFacts = isHospital ? '' : [project.handover && !/coming soon|to be announced/i.test(project.handover) ? `Handover ${project.handover}` : '', hasRera ? `RERA ${project.rera}` : ''].filter(Boolean).join('  ·  ');
   const photos = PROJECT_PHOTOS[slug] ?? [];
   const newestUpdate = dbImages.map((d) => d.created_at).filter(Boolean).sort().pop();
   const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${project.name}, ${project.type} in ${project.location}: ${siteUrl}/projects/${slug}`)}`;
@@ -162,9 +156,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       {flatTour ? <ScrollFlatHero tour={flatTour} projectName={project.name} fallback={staticHero} facts={heroFacts || undefined} /> : staticHero}
 
-      <SectionNav items={navItems} summary={navSummary} />
+      <SectionNav items={navItems} />
 
-      {/* price and facts */}
+      {/* description and facts */}
       <section id="details" className="bg-haze">
         <div className="container-x grid gap-x-16 gap-y-10 pb-14 pt-4 md:pb-20 lg:grid-cols-[1.45fr_1fr]">
           <div className="flex flex-wrap items-center justify-between gap-x-6 lg:col-span-2">
@@ -172,14 +166,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 text-[16px] font-semibold underline underline-offset-4 transition-colors hover:text-rust"><Share2 size={17} aria-hidden /> Share on WhatsApp</a>
           </div>
           <div>
-            {!isHospital && (
-              <p className="text-[clamp(38px,5vw,72px)] font-semibold leading-none tracking-tight tabular-nums [font-stretch:116%]">{price.main}</p>
-            )}
-            {!isHospital && price.note && <p className="mt-3 text-[18px]">{price.note}</p>}
-            <p className={`lede max-w-[62ch] ${isHospital ? '' : 'mt-8'}`}>{project.description}</p>
+            <p className="lede max-w-[62ch]">{project.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/site-visit" className="btn btn-primary">Book a site visit</Link>
-              {!isHospital && <Link href="/emi-calculator" className="btn btn-ghost">Calculate EMI</Link>}
               <a href={`tel:${SITE_PHONE_TEL}`} className="btn btn-ghost"><Phone size={17} /> Call us</a>
               {project.brochure && <BrochureDownload brochureUrl={project.brochure} projectName={project.name} />}
             </div>
@@ -228,13 +217,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <section id="floor-plan" className={band}>
             <h2 className={heading}>Floor plan</h2>
             <FloorPlans />
-          </section>
-        )}
-
-        {!isHospital && priceLakhs > 0 && (
-          <section id="emi" className={band}>
-            <h2 className={heading}>Monthly instalment</h2>
-            <QuickEmi priceLakhs={priceLakhs} name={project.name} />
           </section>
         )}
 

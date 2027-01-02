@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { splitPrice } from '@/lib/price';
 
 const COMPARED = ['elite-homes', 'v-grand-tripura'];
 const unknown = /coming soon|to be announced|contact for|details/i;
@@ -10,7 +9,6 @@ export default function ProjectCompare({ projects }: { projects: any[] }) {
   if (list.length < 2) return null;
 
   const rows: [string, (p: any) => string | undefined][] = [
-    ['Price', (p) => splitPrice(p.startingPrice).main],
     ['Type', (p) => p.type],
     ['Area', (p) => p.area],
     ['Location', (p) => p.location],
@@ -50,7 +48,6 @@ export default function ProjectCompare({ projects }: { projects: any[] }) {
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/site-visit" className="btn btn-primary">Book a site visit</Link>
-          <Link href="/emi-calculator" className="btn btn-ghost">Calculate EMI</Link>
         </div>
       </div>
     </section>

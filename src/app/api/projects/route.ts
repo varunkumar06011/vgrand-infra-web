@@ -24,7 +24,6 @@ export async function POST(request: NextRequest) {
     const description = formData.get('description') as string;
     const area = formData.get('area') as string;
     const handover = formData.get('handover') as string;
-    const starting_price = formData.get('starting_price') as string;
     const rera = formData.get('rera') as string;
     
     // Parse JSON/Arrays
@@ -82,7 +81,6 @@ export async function POST(request: NextRequest) {
           description,
           area,
           handover,
-          starting_price,
           rera,
           highlights,
           amenities,
@@ -134,7 +132,6 @@ export async function PUT(request: NextRequest) {
     if (formData.has('description')) updateData.description = formData.get('description');
     if (formData.has('area')) updateData.area = formData.get('area');
     if (formData.has('handover')) updateData.handover = formData.get('handover');
-    if (formData.has('starting_price')) updateData.starting_price = formData.get('starting_price');
     if (formData.has('rera')) updateData.rera = formData.get('rera');
     
     if (formData.has('highlights')) updateData.highlights = JSON.parse(formData.get('highlights') as string);

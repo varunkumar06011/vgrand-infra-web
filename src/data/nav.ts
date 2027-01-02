@@ -7,7 +7,7 @@ export interface NavProject {
 /** The three V Grand Infra projects (kept independent of the DB so the menu never breaks). */
 export const navProjects: NavProject[] = [
   { slug: 'elite-homes', name: 'Elite Homes', note: '3 BHK gated community, Koppolu' },
-  { slug: 'v-grand-tripura', name: 'Tripura', note: 'Affordable 2 BHK, Koppolu' },
+  { slug: 'v-grand-tripura', name: 'Tripura', note: '2 BHK, Koppolu' },
   { slug: 'v-grand-healthcare', name: 'V Grand Healthcare', note: '150-bed hospital, Ongole' },
 ];
 
@@ -25,7 +25,6 @@ export const floors: Floor[] = [
   { floor: '3', name: 'Gallery', href: '/gallery' },
   { floor: '4', name: 'About', href: '/about' },
   { floor: '5', name: 'Approvals', href: '/approvals' },
-  { floor: '6', name: 'EMI', href: '/emi-calculator' },
   { floor: '7', name: 'Site visit', href: '/site-visit' },
   { floor: '8', name: 'Contact', href: '/contact' },
 ];

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import LouvreImage from '@/components/ui/LouvreImage';
 import { hasWalkthrough } from '@/data/tours';
-import { splitPrice } from '@/lib/price';
 
 interface Project {
   slug: string;
@@ -11,7 +10,6 @@ interface Project {
   status: string;
   area?: string;
   handover?: string;
-  startingPrice: string;
   description: string;
   image: string;
 }
@@ -20,9 +18,8 @@ const EMPTY = /coming soon|to be announced|contact for/i;
 
 /** One project on the projects page: a wide picture and its facts, sides swapping row by row. */
 export default function ProjectRow({ project, index }: { project: Project; index: number }) {
-  const price = splitPrice(project.startingPrice);
   const facts = [
-    ['Price', price.main], ['Area', project.area], ['Handover', project.handover], ['Status', project.status],
+    ['Area', project.area], ['Handover', project.handover], ['Status', project.status],
   ].filter(([, v]) => v && !EMPTY.test(v)) as [string, string][];
   const hospital = project.slug === 'v-grand-healthcare';
 
